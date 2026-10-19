@@ -195,6 +195,23 @@ func TestCreateDoesNotRetry429(t *testing.T) {
 	}
 }
 
+func TestCreateLinkAcceptsXCaptionProvenance(t *testing.T) {
+	const body = `{"id":"tr_x","object":"transcription","status":"completed","source":{"platform":"x","url":"https://x.com/jack/status/20","media_id":"20"},"transcript_source":"x_captions","caption_kind":"auto_generated","transcript":{"text":"Example.","speakers":[],"segments":[{"start":0,"end":1,"text":"Example.","speaker":null,"language":"en","words":null}]}}`
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, 200, body)
+	})
+	tr, err := c.CreateLink(context.Background(), "idem-x-captions", "https://x.com/jack/status/20", CreateOptions{Source: "captions"}, 60, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !tr.Terminal() || tr.TranscriptSource == nil || *tr.TranscriptSource != "x_captions" || tr.Source.Platform != "x" {
+		t.Fatalf("got %+v", tr)
+	}
+	if string(tr.Raw) != body {
+		t.Fatalf("raw %s", tr.Raw)
+	}
+}
+
 func TestTerminal(t *testing.T) {
 	for status, want := range map[string]bool{
 		StatusCompleted:   true,
