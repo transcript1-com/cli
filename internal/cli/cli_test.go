@@ -71,6 +71,31 @@ func TestQualifiedSourcePassThrough(t *testing.T) {
 	}
 }
 
+func TestQualifiedCaptionSourcePassThrough(t *testing.T) {
+	for _, url := range []string{
+		"https://x.com/jack/status/20",
+		"https://www.tiktok.com/@example/video/6718335390845095173",
+		"https://bsky.app/profile/alice.bsky.social/post/3lbpqwzq2bk2j",
+		"https://www.dailymotion.com/video/x123",
+		"https://www.linkedin.com/feed/update/urn:li:activity:123/",
+	} {
+		t.Run(url, func(t *testing.T) {
+			h := newHarness(t)
+			got := h.run("--source", "captions", "--language", "en", url)
+			if got.code != 0 || got.stdout != transcriptText {
+				t.Fatalf("got %+v", got)
+			}
+			var body map[string]any
+			if err := json.Unmarshal(h.srv.Requests()[0].Body, &body); err != nil {
+				t.Fatal(err)
+			}
+			if body["url"] != url || body["source"] != "captions" || body["language"] != "en" {
+				t.Fatalf("got body %v", body)
+			}
+		})
+	}
+}
+
 func TestFormatAndOutFile(t *testing.T) {
 	h := newHarness(t)
 	got := h.run("-f", "srt", "-o", "out.srt", rickLink)
@@ -229,7 +254,7 @@ func TestHelpAndVersion(t *testing.T) {
 
 		expectContains(t, got.stdout, "transcript1 get", "transcript1 login", "transcript1 logout", "transcript1 update",
 			"--version", "--format", "--jobs", "Examples:", "transcript1 'https://youtu.be/", "t1 is a short alias", "in zsh, quote links",
-			"recordings/*.mp3", "Twitch", "Dailymotion", "Pinterest", "LinkedIn", "Snapchat", "captions: YouTube and X only")
+			"recordings/*.mp3", "Twitch", "Dailymotion", "Pinterest", "LinkedIn", "Snapchat", "captions: YouTube, X, TikTok, Bluesky, Dailymotion and LinkedIn")
 		_, examples, _ := strings.Cut(got.stdout, "Examples:")
 		if n := strings.Count(examples, "\n  transcript1 "); n != 3 {
 			t.Fatalf("examples %d in %q", n, got.stdout)

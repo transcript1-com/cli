@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"net/http"
 	"testing"
@@ -224,6 +225,27 @@ func TestTerminal(t *testing.T) {
 		t.Run(status, func(t *testing.T) {
 			if (&Transcription{Status: status}).Terminal() != want {
 				t.Fatalf("Terminal() != %v", want)
+			}
+		})
+	}
+}
+
+func TestCreateLinkAcceptsNativeCaptionProvenance(t *testing.T) {
+	for _, platform := range []string{"tiktok", "bluesky", "dailymotion", "linkedin"} {
+		t.Run(platform, func(t *testing.T) {
+			body := fmt.Sprintf(`{"id":"tr_native","object":"transcription","status":"completed","source":{"platform":%q,"media_id":"opaque"},"transcript_source":%q,"caption_kind":null,"transcript":{"text":"Example.","speakers":[],"segments":[{"start":0,"end":1,"text":"Example.","speaker":null,"language":"en","words":null}]}}`, platform, platform+"_captions")
+			c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+				writeJSON(w, 200, body)
+			})
+			tr, err := c.CreateLink(context.Background(), "idem-native", "https://example.com/video", CreateOptions{Source: "captions"}, 60, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !tr.Terminal() || tr.TranscriptSource == nil || *tr.TranscriptSource != platform+"_captions" || tr.Source.Platform != platform {
+				t.Fatalf("got %+v", tr)
+			}
+			if string(tr.Raw) != body {
+				t.Fatalf("raw %s", tr.Raw)
 			}
 		})
 	}

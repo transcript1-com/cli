@@ -54,7 +54,15 @@ Use a YouTube, X, TikTok, Instagram, Facebook, Bluesky, Twitch, Dailymotion, Pin
 The new sources support completed Twitch VODs/clips, Dailymotion videos, native Pinterest video pins (first native block),
 LinkedIn public video posts and Snapchat Spotlight. Public recorded individual media only: no private/login-required
 media, supplied account cookies, live streams or collections. New hosts require HTTPS without credentials or custom ports.
-Only YouTube and X offer captions; the new sources use `--source auto` or `--source stt` and reject `captions`.
+YouTube, X, TikTok, Bluesky, Dailymotion and LinkedIn use native captions when a usable track exists with `--source auto`,
+otherwise speech-to-text. `--source captions` is supported on these six platforms and never falls back to speech-to-text.
+Twitch, Pinterest, Snapchat, Instagram and Facebook use `auto` or `stt`; Facebook caption retrieval remains unproven and is not enabled.
+Dailymotion supports direct SRT, not caption playlists; Bluesky captions require a supported trusted PDS, not arbitrary
+federated hosts; LinkedIn supports public native posts, not Learning.
+Results preserve `youtube_captions`, `x_captions`, `tiktok_captions`, `bluesky_captions`, `dailymotion_captions`,
+`linkedin_captions` or `speech_to_text` provenance in JSON. Native `caption_kind` may be null when authorship is unknown,
+not implicitly manual. X and the four new caption paths have segment timing only (`words: null`), without speaker labels.
+`--source stt` and `--speakers` bypass captions; `--source captions` cannot be combined with `--speakers` or uploads.
 URL time parameters do not trim media. Keep returned media IDs opaque, including Twitch clip and Spotlight IDs.
 See [Sources and options](https://transcript1.com/docs/sources-and-options) for exact accepted hosts, paths and short links.
 For existing X, TikTok, Instagram, Facebook and Bluesky posts with several videos, only the first video is transcribed.

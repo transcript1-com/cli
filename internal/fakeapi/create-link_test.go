@@ -27,7 +27,11 @@ func TestQualifiedPlatforms(t *testing.T) {
 				t.Fatalf("got provenance %v", done.body)
 			}
 			r = postLink(t, s, fmt.Sprintf(`{"platform":%q,"url":%q,"source":"captions"}`, platform, url))
-			if r.status != 422 || getError(r)["code"] != "invalid_request" {
+			if platform == "dailymotion" || platform == "linkedin" {
+				if r.status != 202 {
+					t.Fatalf("got %d %v", r.status, r.body)
+				}
+			} else if r.status != 422 || getError(r)["code"] != "invalid_request" {
 				t.Fatalf("got %d %v", r.status, r.body)
 			}
 		})
@@ -139,8 +143,8 @@ func TestCreateLinkPlatforms(t *testing.T) {
 		}
 	})
 
-	t.Run("captions are refused off YouTube", func(t *testing.T) {
-		r := postLink(t, s, `{"url":"https://x.com/jack/status/20","source":"captions"}`)
+	t.Run("captions are refused on unqualified Instagram", func(t *testing.T) {
+		r := postLink(t, s, `{"url":"https://www.instagram.com/reel/C0abcDEF123","source":"captions"}`)
 		if r.status != 422 {
 			t.Fatalf("got %d %v", r.status, r.body)
 		}
@@ -149,4 +153,33 @@ func TestCreateLinkPlatforms(t *testing.T) {
 			t.Fatalf("got %v", r.body)
 		}
 	})
+}
+
+func TestCaptionProvenanceMatrix(t *testing.T) {
+	for platform, url := range map[string]string{
+		"x":           "https://x.com/jack/status/20",
+		"tiktok":      "https://www.tiktok.com/@example/video/6718335390845095173",
+		"bluesky":     "https://bsky.app/profile/alice.bsky.social/post/3lbpqwzq2bk2j",
+		"dailymotion": "https://www.dailymotion.com/video/x123",
+		"linkedin":    "https://www.linkedin.com/feed/update/urn:li:activity:123/",
+	} {
+		for _, source := range []string{"auto", "captions", "stt"} {
+			t.Run(platform+"/"+source, func(t *testing.T) {
+				s := New(t)
+				r := postLink(t, s, fmt.Sprintf(`{"url":%q,"source":%q}`, url, source))
+				if r.status != 202 {
+					t.Fatalf("got %d %v", r.status, r.body)
+				}
+				done := call(t, "GET", s.URL+"/v1/transcriptions/"+r.body["id"].(string), s.Key, nil, nil)
+				want := platform + "_captions"
+				if source == "stt" {
+					want = "speech_to_text"
+				}
+				kind, present := done.body["caption_kind"]
+				if done.body["transcript_source"] != want || !present || kind != nil {
+					t.Fatalf("got provenance %v", done.body)
+				}
+			})
+		}
+	}
 }

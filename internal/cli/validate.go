@@ -17,7 +17,7 @@ const (
 	errFormatTemplate   = "unknown format %q: use text, srt, vtt or json"
 	errSourceTemplate   = "unknown source %q: use auto, captions or stt"
 	errJobsTemplate     = "--jobs must be between %d and %d"
-	errCaptionsTemplate = "--source captions works with YouTube links only, and %s is not one"
+	errCaptionsTemplate = "--source captions works with YouTube, X, TikTok, Bluesky, Dailymotion and LinkedIn links only, and %s is not one"
 )
 
 var (
@@ -79,7 +79,7 @@ func validateInputs(s *settings, ins []inputs.Input) error {
 	}
 
 	for _, in := range ins {
-		if in.Platform != inputs.PlatformYouTube {
+		if !slices.Contains([]string{"youtube", "x", "tiktok", "bluesky", "dailymotion", "linkedin"}, in.Platform) {
 			return fmt.Errorf(errCaptionsTemplate, in.Raw)
 		}
 	}

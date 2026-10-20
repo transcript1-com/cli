@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -56,8 +57,12 @@ func formatTime(t time.Time) any {
 	return t.Format(time.RFC3339)
 }
 
+func hasCaptions(platform string) bool {
+	return slices.Contains([]string{"youtube", "x", "tiktok", "bluesky", "dailymotion", "linkedin"}, platform)
+}
+
 func isCaptionsTranscript(j *job) bool {
-	if j.platform != "youtube" {
+	if !hasCaptions(j.platform) {
 		return false
 	}
 
@@ -80,6 +85,7 @@ func (s *Server) serialize(j *job, transcript bool) map[string]any {
 		},
 		"media":             nil,
 		"transcript_source": nil,
+		"caption_kind":      nil,
 		"language":          nil,
 		"billed_minutes":    nil,
 		"error":             nil,
@@ -115,7 +121,10 @@ func (s *Server) serialize(j *job, transcript bool) map[string]any {
 
 	obj["transcript_source"] = "speech_to_text"
 	if isCaptionsTranscript(j) {
-		obj["transcript_source"] = "youtube_captions"
+		obj["transcript_source"] = j.platform + "_captions"
+		if j.platform == "youtube" {
+			obj["caption_kind"] = "auto_generated"
+		}
 	}
 
 	obj["language"] = "en"

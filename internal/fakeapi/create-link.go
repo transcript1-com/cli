@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/transcript1-com/cli/internal/api"
-	"github.com/transcript1-com/cli/internal/inputs"
 )
 
 func needsSpeechToText(body createBody) bool {
@@ -36,7 +35,7 @@ func (s *Server) createLink(w http.ResponseWriter, key string, reuse bool, body 
 		return
 	}
 
-	if body.Source == "captions" && platform != inputs.PlatformYouTube {
+	if body.Source == "captions" && !hasCaptions(platform) {
 		message := platform + " does not support source captions"
 		writeError(w, http.StatusUnprocessableEntity, api.CodeInvalidRequest, message, nil)
 		return

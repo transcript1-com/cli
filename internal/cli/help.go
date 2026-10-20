@@ -16,7 +16,9 @@ Pass a supported public video link, an audio or video file, or a folder of media
 New sources: completed Twitch VODs/clips, Dailymotion videos, native Pinterest
 video pins (first native block), LinkedIn public video posts and Snapchat Spotlight.
 No private/login-required media, live streams or collections. New hosts require HTTPS.
-URL time parameters do not trim media. Only YouTube and X support captions.
+URL time parameters do not trim media. Native captions are conditional on a usable track.
+Dailymotion supports direct SRT, Bluesky requires a supported trusted PDS, and LinkedIn
+supports public native posts (not Learning). Caption kind is null when authorship is unknown.
 Use - to read one input per line from stdin.
 By default, one input prints to stdout. Several inputs save one file each in
 ./transcripts.
@@ -28,7 +30,7 @@ Flags:
       --timestamps                 put [hh:mm:ss] before each line (text only)
       --language <code>            ISO 639-1 code or auto (default auto)
       --source auto|captions|stt   transcript source (default auto)
-                                   captions: YouTube and X only
+                                   captions: YouTube, X, TikTok, Bluesky, Dailymotion and LinkedIn
       --jobs <n>                   inputs running at once, 1-20 (default 2)
       --fresh                      do not reuse a link transcription from
                                    the last 24 hours

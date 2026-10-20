@@ -106,15 +106,15 @@ func TestUsageErrors(t *testing.T) {
 	})
 }
 
-func TestValidateCaptionsNonYouTube(t *testing.T) {
+func TestValidateCaptionsUnqualifiedPlatform(t *testing.T) {
 	h := newHarness(t)
-	link := "https://vm.tiktok.com/ZMabcdEF"
+	link := "https://www.instagram.com/reel/C0abcDEF123"
 	got := h.run("--source", "captions", link)
 	if got.code != 2 {
 		t.Fatalf("code %d stdout %q stderr %q", got.code, got.stdout, got.stderr)
 	}
 
-	expectContains(t, got.stderr, "--source captions works with YouTube links only, and "+link+" is not one")
+	expectContains(t, got.stderr, "--source captions works with YouTube, X, TikTok, Bluesky, Dailymotion and LinkedIn links only, and "+link+" is not one")
 	if log := h.srv.Log(); len(log) != 0 {
 		t.Fatalf("requests sent: %v", log)
 	}
