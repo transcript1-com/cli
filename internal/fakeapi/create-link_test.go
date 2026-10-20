@@ -1,6 +1,38 @@
 package fakeapi
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
+
+func TestQualifiedPlatforms(t *testing.T) {
+	s := New(t)
+	for platform, url := range map[string]string{
+		"twitch":      "https://clips.twitch.tv/SomeClip?t=30",
+		"dailymotion": "https://www.dailymotion.com/video/x123?t=30",
+		"pinterest":   "https://www.pinterest.com/pin/123/",
+		"linkedin":    "https://www.linkedin.com/feed/update/urn:li:activity:123/",
+		"snapchat":    "https://www.snapchat.com/spotlight/Ab_C",
+	} {
+		t.Run(platform, func(t *testing.T) {
+			r := postLink(t, s, fmt.Sprintf(`{"platform":%q,"url":%q,"source":"stt"}`, platform, url))
+			if r.status != 202 || getSource(r)["platform"] != platform || getSource(r)["url"] != url {
+				t.Fatalf("got %d %v", r.status, r.body)
+			}
+			if getSource(r)["media_id"] != nil {
+				t.Fatalf("fake must not infer new-platform media IDs from URL segments: %v", getSource(r))
+			}
+			done := call(t, "GET", s.URL+"/v1/transcriptions/"+r.body["id"].(string), s.Key, nil, nil)
+			if done.body["transcript_source"] != "speech_to_text" {
+				t.Fatalf("got provenance %v", done.body)
+			}
+			r = postLink(t, s, fmt.Sprintf(`{"platform":%q,"url":%q,"source":"captions"}`, platform, url))
+			if r.status != 422 || getError(r)["code"] != "invalid_request" {
+				t.Fatalf("got %d %v", r.status, r.body)
+			}
+		})
+	}
+}
 
 func postLink(t *testing.T, s *Server, body string) reply {
 	t.Helper()
@@ -97,7 +129,7 @@ func TestCreateLinkPlatforms(t *testing.T) {
 			t.Fatalf("got %d %v", r.status, r.body)
 		}
 
-		want := "Not a supported link. Use a YouTube, X, TikTok, Instagram, Facebook or Bluesky link."
+		want := "Not a supported link. Use a supported public video link."
 		if e["code"] != "invalid_url" {
 			t.Fatalf("got %v", r.body)
 		}

@@ -29,7 +29,7 @@ func TestUsageErrors(t *testing.T) {
 			want: "--speakers",
 		},
 		{name: "an unknown source", args: []string{"--source", "magic", rickLink}, want: "magic"},
-		{name: "an unsupported link", args: []string{"https://example.com/watch?v=1"}, want: "Only YouTube, X, TikTok, Instagram, Facebook and Bluesky links"},
+		{name: "an unsupported link", args: []string{"https://example.com/watch?v=1"}, want: "Use a supported public video link"},
 		{
 			name:  "an unsupported extension",
 			setup: func(h *harness) { h.write("notes.txt", "hi") },
@@ -57,7 +57,7 @@ func TestUsageErrors(t *testing.T) {
 		{name: "a file pattern with no match", args: []string{"nope/*.mp3"}, want: "no files match nope/*.mp3"},
 		{name: "zero jobs", args: []string{"--jobs", "0", rickLink}, want: "--jobs"},
 		{name: "too many jobs", args: []string{"--jobs", "21", rickLink}, want: "--jobs"},
-		{name: "no inputs", args: []string{"-"}, want: "no inputs: pass a YouTube, X, TikTok, Instagram, Facebook or Bluesky link or a local file or folder"},
+		{name: "no inputs", args: []string{"-"}, want: "no inputs: pass a supported public video link or a local file or folder"},
 		{
 			name:  "an output folder under a file",
 			setup: func(h *harness) { h.write("blocker", "x") },

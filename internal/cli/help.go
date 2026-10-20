@@ -1,7 +1,8 @@
 package cli
 
 const helpText = `transcript1 transcribes public videos from YouTube, X, TikTok, Instagram,
-Facebook and Bluesky or local audio and video files.
+Facebook, Bluesky, Twitch, Dailymotion, Pinterest, LinkedIn and Snapchat
+or local audio and video files.
 
 Usage:
   transcript1 [flags] <input>...   transcribe links, files or folders
@@ -11,8 +12,11 @@ Usage:
   transcript1 update               install the latest release
   transcript1 --version | --help
 
-Pass a link, an audio or video file, or a folder of media files. For posts with
-several videos, only the first video is transcribed.
+Pass a supported public video link, an audio or video file, or a folder of media files.
+New sources: completed Twitch VODs/clips, Dailymotion videos, native Pinterest
+video pins (first native block), LinkedIn public video posts and Snapchat Spotlight.
+No private/login-required media, live streams or collections. New hosts require HTTPS.
+URL time parameters do not trim media. Only YouTube and X support captions.
 Use - to read one input per line from stdin.
 By default, one input prints to stdout. Several inputs save one file each in
 ./transcripts.
@@ -24,7 +28,7 @@ Flags:
       --timestamps                 put [hh:mm:ss] before each line (text only)
       --language <code>            ISO 639-1 code or auto (default auto)
       --source auto|captions|stt   transcript source (default auto)
-                                   captions: YouTube only
+                                   captions: YouTube and X only
       --jobs <n>                   inputs running at once, 1-20 (default 2)
       --fresh                      do not reuse a link transcription from
                                    the last 24 hours

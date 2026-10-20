@@ -21,10 +21,10 @@ const (
 	fallbackStep = "Retry later; if it keeps failing, contact " + supportEmail
 	haveFileStep = "if you have the file, run transcript1 <file>"
 
-	platformNames = "YouTube, X, TikTok, Instagram, Facebook or Bluesky"
+	platformNames = "supported public video"
 )
 
-var defaultPlatforms = []string{"youtube", "x", "tiktok", "instagram", "facebook", "bluesky"}
+var defaultPlatforms = []string{"youtube", "x", "tiktok", "instagram", "facebook", "bluesky", "twitch", "dailymotion", "pinterest", "linkedin", "snapchat"}
 
 var steps = map[string]func(e *api.Error) string{
 	api.CodeInvalidRequest: func(*api.Error) string {

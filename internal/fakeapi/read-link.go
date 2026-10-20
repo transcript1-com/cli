@@ -4,24 +4,30 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/transcript1-com/cli/internal/api"
 	"github.com/transcript1-com/cli/internal/inputs"
 )
 
-const msgUnsupportedLink = "Not a supported link. Use a YouTube, X, TikTok, Instagram, Facebook or Bluesky link."
+const msgUnsupportedLink = "Not a supported link. Use a supported public video link."
 
 var (
 	platformNames = map[string]string{
-		"youtube":   "YouTube",
-		"x":         "X",
-		"tiktok":    "TikTok",
-		"instagram": "Instagram",
-		"facebook":  "Facebook",
-		"bluesky":   "Bluesky",
+		"youtube":     "YouTube",
+		"x":           "X",
+		"tiktok":      "TikTok",
+		"instagram":   "Instagram",
+		"facebook":    "Facebook",
+		"bluesky":     "Bluesky",
+		"twitch":      "Twitch",
+		"dailymotion": "Dailymotion",
+		"pinterest":   "Pinterest",
+		"linkedin":    "LinkedIn",
+		"snapchat":    "Snapchat",
 	}
-	platformIDs = []string{"youtube", "x", "tiktok", "instagram", "facebook", "bluesky"}
+	platformIDs = []string{"youtube", "x", "tiktok", "instagram", "facebook", "bluesky", "twitch", "dailymotion", "pinterest", "linkedin", "snapchat"}
 	digitsOnly  = regexp.MustCompile(`^[0-9]+$`)
 )
 
@@ -62,6 +68,11 @@ func readLink(platform, raw string) (link, mediaID string, ok bool) {
 	u, err := url.Parse(link)
 	if err != nil {
 		return "", "", false
+	}
+
+	// New-platform identities belong to the API; do not guess or hash URL segments here.
+	if slices.Contains([]string{"twitch", "dailymotion", "pinterest", "linkedin", "snapchat"}, platform) {
+		return link, "", true
 	}
 
 	segments := strings.Split(strings.Trim(u.Path, "/"), "/")

@@ -113,7 +113,7 @@ func (s *Server) serialize(j *job, transcript bool) map[string]any {
 		return obj
 	}
 
-	obj["transcript_source"] = "stt"
+	obj["transcript_source"] = "speech_to_text"
 	if isCaptionsTranscript(j) {
 		obj["transcript_source"] = "youtube_captions"
 	}

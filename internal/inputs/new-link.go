@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-const errUnsupportedTemplate = "%s: Only YouTube, X, TikTok, Instagram, Facebook and Bluesky links and files are supported"
+const errUnsupportedTemplate = "%s: Use a supported public video link or a local audio/video file; see transcript1 --help"
 
 func newLink(raw string) (Input, error) {
 	link := strings.TrimSpace(raw)

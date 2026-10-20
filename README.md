@@ -1,6 +1,6 @@
 # transcript1
 
-transcript1 transcribes public videos from YouTube, X, TikTok, Instagram, Facebook and Bluesky or local audio and video
+transcript1 transcribes supported public video links or local audio and video
 files from your terminal.
 Read the [CLI docs](https://transcript1.com/docs/cli) for setup, batch inputs and output options.
 
@@ -50,8 +50,14 @@ transcript1 -f srt -o interview.srt interview.mp3
 transcript1 -o transcripts/ ./recordings
 ```
 
-Use a YouTube, X, TikTok, Instagram, Facebook or Bluesky link, including short share links. Posts must be public.
-For posts with several videos, only the first video is transcribed. `--source captions` works with YouTube links only.
+Use a YouTube, X, TikTok, Instagram, Facebook, Bluesky, Twitch, Dailymotion, Pinterest, LinkedIn or Snapchat link.
+The new sources support completed Twitch VODs/clips, Dailymotion videos, native Pinterest video pins (first native block),
+LinkedIn public video posts and Snapchat Spotlight. Public recorded individual media only: no private/login-required
+media, supplied account cookies, live streams or collections. New hosts require HTTPS without credentials or custom ports.
+Only YouTube and X offer captions; the new sources use `--source auto` or `--source stt` and reject `captions`.
+URL time parameters do not trim media. Keep returned media IDs opaque, including Twitch clip and Spotlight IDs.
+See [Sources and options](https://transcript1.com/docs/sources-and-options) for exact accepted hosts, paths and short links.
+For existing X, TikTok, Instagram, Facebook and Bluesky posts with several videos, only the first video is transcribed.
 
 By default, one input prints to stdout. Several inputs save one file each in `./transcripts`. Run `transcript1 --help`
 (or `transcript1` alone) for every flag. `t1` is a short alias for `transcript1`.
