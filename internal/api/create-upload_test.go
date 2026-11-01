@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"net/http"
+	"strings"
 	"testing"
 )
 
@@ -105,6 +106,31 @@ func TestCreateUploadDefaultsLanguage(t *testing.T) {
 
 	want := `{"upload":{"filename":"a.m4a","size":20,"mime_type":"audio/mp4"},"language":"auto","diarize":false}`
 	if body != want {
+		t.Fatalf("body %s", body)
+	}
+}
+
+func TestCreateUploadTranslateTo(t *testing.T) {
+	var body string
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		raw, _ := io.ReadAll(r.Body)
+		body = string(raw)
+		writeJSON(w, 201, awaitingBody)
+	})
+
+	if _, err := c.CreateUpload(context.Background(), "k", "a.m4a", 20, "audio/mp4", CreateOptions{TranslateTo: "de"}); err != nil {
+		t.Fatal(err)
+	}
+
+	if !strings.Contains(body, `"translate_to":"de"`) {
+		t.Fatalf("body %s", body)
+	}
+
+	if _, err := c.CreateUpload(context.Background(), "k", "a.m4a", 20, "audio/mp4", CreateOptions{}); err != nil {
+		t.Fatal(err)
+	}
+
+	if strings.Contains(body, "translate_to") {
 		t.Fatalf("body %s", body)
 	}
 }

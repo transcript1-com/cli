@@ -48,3 +48,8 @@ User asked "Support cli too" and then left (autonomous). Approved by controller 
 - render query params;
 - translation failed → exit 1, others continue;
 - `translation_not_found` message.
+
+## Notes (round 1)
+- The skip-existing check before a create cannot know the original language yet, so it matches any `<orig>-<lang>` file for `both` mode. After a fetch (`get`) the language is known and the name is exact.
+- `-o <file>` is used verbatim: no translation suffix is added to an explicit file name.
+- A `translation_not_found` during waits is retried up to 30 reads, paced by `minPollGap` (2s), then reported as "no <lang> translation for <id>".

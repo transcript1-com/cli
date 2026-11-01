@@ -49,6 +49,11 @@ func (s *Server) get(w http.ResponseWriter, r *http.Request) {
 
 	s.advanceTranslations(j)
 	picked := j.pickTranslation(lang)
+	if j.status == api.StatusCompleted && lang != "" && s.TranslateNotFound > 0 {
+		s.TranslateNotFound--
+		picked = nil
+	}
+
 	if j.status == api.StatusCompleted && lang != "" && picked == nil {
 		message := "No " + lang + " translation exists for this transcription"
 		writeError(w, http.StatusNotFound, api.CodeTranslationNotFound, message, nil)

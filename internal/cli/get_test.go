@@ -90,10 +90,16 @@ func TestTranslate(t *testing.T) {
 		}
 
 		expectContains(t, h.read("out/Video "+rickID+" ["+rickID+"].en-de.srt"), "Welcome to the show.\n[de] Welcome to the show.")
+		posts := 0
 		for _, r := range h.srv.Requests() {
 			if r.Method == "POST" && r.Path == "/v1/transcriptions" {
 				expectContains(t, string(r.Body), `"translate_to":"de"`)
+				posts++
 			}
+		}
+
+		if posts == 0 {
+			t.Fatal("no create POST")
 		}
 	})
 
@@ -142,12 +148,37 @@ func TestTranslate(t *testing.T) {
 	t.Run("a failed translation exits 1 and the others continue", func(t *testing.T) {
 		h := newHarness(t)
 		h.srv.TranslateFail = "model_error"
+		h.srv.TranslateFailVideos = []string{otherID}
 		got := h.run("--translate", "de", "-o", "out", rickLink, otherURL)
 		if got.code != 1 {
 			t.Fatalf("code %d stderr %q", got.code, got.stderr)
 		}
 
 		expectContains(t, got.stderr, "translation failed: model_error")
+		expectContains(t, h.read("out/Video "+rickID+" ["+rickID+"].en-de.txt"), "[de] Welcome to the show.")
+		if h.exists("out/Video " + otherID + " [" + otherID + "].en-de.txt") {
+			t.Fatal("wrote the failed input")
+		}
+	})
+
+	t.Run("retries a missing translation row", func(t *testing.T) {
+		h := newHarness(t)
+		h.srv.TranslateNotFound = 3
+		got := h.run("--translate", "de", rickLink)
+		if got.code != 0 || !strings.Contains(got.stdout, "[de] Welcome") {
+			t.Fatalf("code %d stdout %q stderr %q", got.code, got.stdout, got.stderr)
+		}
+	})
+
+	t.Run("reports a translation that never appears", func(t *testing.T) {
+		h := newHarness(t)
+		h.srv.TranslateNotFound = 1000
+		got := h.run("--translate", "de", rickLink)
+		if got.code != 1 {
+			t.Fatalf("code %d stderr %q", got.code, got.stderr)
+		}
+
+		expectContains(t, got.stderr, "no de translation for tr_1")
 	})
 
 	t.Run("json carries translation", func(t *testing.T) {

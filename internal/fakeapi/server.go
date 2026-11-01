@@ -38,6 +38,10 @@ type Server struct {
 	TranslatePolls int
 	// TranslateFail makes every translation end failed with this error
 	TranslateFail string
+	// TranslateFailVideos limits TranslateFail to jobs of these video ids; empty means every job
+	TranslateFailVideos []string
+	// TranslateNotFound makes this many reads of a requested translation answer 404 translation_not_found
+	TranslateNotFound int
 
 	LoginInterval     int
 	LoginExpiresIn    int

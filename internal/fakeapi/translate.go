@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/transcript1-com/cli/internal/api"
@@ -62,6 +63,14 @@ func (j *job) pickTranslation(lang string) *translation {
 }
 
 // a translation takes TranslatePolls reads once the transcript is done
+func (s *Server) shouldFail(j *job) bool {
+	if s.TranslateFail == "" {
+		return false
+	}
+
+	return len(s.TranslateFailVideos) == 0 || slices.Contains(s.TranslateFailVideos, j.videoID)
+}
+
 func (s *Server) advanceTranslations(j *job) {
 	if j.status != api.StatusCompleted {
 		return
@@ -82,7 +91,7 @@ func (s *Server) advanceTranslations(j *job) {
 		}
 
 		t.status = api.TranslationCompleted
-		if s.TranslateFail != "" {
+		if s.shouldFail(j) {
 			t.status = api.TranslationFailed
 			t.err = s.TranslateFail
 		}

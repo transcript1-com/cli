@@ -51,7 +51,7 @@ func (r *runner) wait(ctx context.Context, t *api.Transcription) (*api.Transcrip
 		if err != nil {
 			outage, err = r.reconnect(ctx, err, outage)
 			if err != nil {
-				return t, err
+				return t, r.wrapTranslationErr(err, t.ID)
 			}
 
 			asked = time.Time{}
@@ -165,6 +165,7 @@ func (r *runner) isSettled(t *api.Transcription) bool {
 	return tr.Status == api.TranslationCompleted || tr.Status == api.TranslationFailed
 }
 
+// 30 reads, each paced by minPollGap (2s), so about a minute before giving up
 const maxMissingReads = 30
 
 // the worker adds the translation row a moment after the transcript completes
