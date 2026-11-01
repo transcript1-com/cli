@@ -47,9 +47,10 @@ func (r *runner) createOnce(ctx context.Context, key string) (*api.Transcription
 	}
 
 	opt := api.CreateOptions{
-		Source:   r.opt.Source,
-		Language: r.opt.Language,
-		Diarize:  r.opt.Speakers,
+		Source:      r.opt.Source,
+		Language:    r.opt.Language,
+		Diarize:     r.opt.Speakers,
+		TranslateTo: r.opt.Translate,
 	}
 
 	return r.c.CreateLink(ctx, key, r.in.URL, opt, 0, !r.opt.Fresh)
@@ -57,7 +58,7 @@ func (r *runner) createOnce(ctx context.Context, key string) (*api.Transcription
 
 func (r *runner) upload(ctx context.Context, key string) (*api.Transcription, error) {
 	return upload.Run(ctx, r.c, r.in, upload.Options{
-		Create:         api.CreateOptions{Language: r.opt.Language, Diarize: r.opt.Speakers},
+		Create:         api.CreateOptions{Language: r.opt.Language, Diarize: r.opt.Speakers, TranslateTo: r.opt.Translate},
 		IdempotencyKey: key,
 		Created:        func(id string) { r.id = id },
 		WaitSlot:       r.waitSlot,

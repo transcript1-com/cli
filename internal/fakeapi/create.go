@@ -13,12 +13,13 @@ import (
 const billingURL = "https://transcript1.com/dashboard/billing"
 
 type createBody struct {
-	Platform string `json:"platform"`
-	URL      string `json:"url"`
-	Source   string `json:"source"`
-	Language string `json:"language"`
-	Diarize  bool   `json:"diarize"`
-	Upload   *struct {
+	Platform    string `json:"platform"`
+	URL         string `json:"url"`
+	Source      string `json:"source"`
+	Language    string `json:"language"`
+	Diarize     bool   `json:"diarize"`
+	TranslateTo string `json:"translate_to"`
+	Upload      *struct {
 		Filename string `json:"filename"`
 		Size     int64  `json:"size"`
 		MimeType string `json:"mime_type"`
@@ -39,6 +40,11 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 
 	if body.Language == "" {
 		body.Language = "auto"
+	}
+
+	if body.TranslateTo != "" && !isLanguageCode(body.TranslateTo) {
+		writeError(w, http.StatusUnprocessableEntity, api.CodeInvalidRequest, "translate_to must be a two-letter code", nil)
+		return
 	}
 
 	s.mu.Lock()

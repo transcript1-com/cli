@@ -8,14 +8,21 @@ import (
 )
 
 func Name(in inputs.Input, title, format string, fullName bool) string {
-	ext := Ext(format)
+	return NameTranslated(in, title, format, fullName, Translation{})
+}
+
+func NameTranslated(in inputs.Input, title, format string, fullName bool, tr Translation) string {
+	return baseName(in, title, fullName) + tr.suffix() + Ext(format)
+}
+
+func baseName(in inputs.Input, title string, fullName bool) string {
 	if in.Kind == inputs.Link {
-		return Sanitize(title) + " [" + Sanitize(in.VideoID) + "]" + ext
+		return Sanitize(title) + " [" + Sanitize(in.VideoID) + "]"
 	}
 
 	if fullName {
-		return in.Name + ext
+		return in.Name
 	}
 
-	return strings.TrimSuffix(in.Name, filepath.Ext(in.Name)) + ext
+	return strings.TrimSuffix(in.Name, filepath.Ext(in.Name))
 }

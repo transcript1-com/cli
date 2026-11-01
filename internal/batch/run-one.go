@@ -2,6 +2,8 @@ package batch
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"os"
 
 	"github.com/transcript1-com/cli/internal/api"
@@ -19,6 +21,8 @@ type runner struct {
 	fullName bool
 	emit     func(Event)
 	id       string
+	// plain waits ignore the translation until it has been requested
+	plain bool
 }
 
 func newRunner(c *api.Client, idx int, in inputs.Input, opt Options, fullName bool, emit func(Event)) *runner {
@@ -49,7 +53,7 @@ func (r *runner) run(ctx context.Context) Result {
 		return res
 	}
 
-	if path, ok := r.findExisting(); ok {
+	if path, ok := r.findExisting(nil); ok {
 		res.Status = Skipped
 		res.File = path
 
@@ -81,6 +85,10 @@ func (r *runner) complete(ctx context.Context, res Result) Result {
 
 	if t.Status != api.StatusCompleted {
 		return markFailed(res, buildJobError(t))
+	}
+
+	if err := r.checkTranslation(t); err != nil {
+		return markFailed(res, err)
 	}
 
 	r.nameLink(t)
@@ -132,13 +140,13 @@ func (r *runner) getFormat() string {
 	return r.opt.Format
 }
 
-func (r *runner) findExisting() (string, bool) {
+func (r *runner) findExisting(t *api.Transcription) (string, bool) {
 	if r.opt.Overwrite {
 		return "", false
 	}
 
 	if r.opt.Dir != "" {
-		return files.Existing(r.opt.Dir, r.in, r.getFormat(), r.fullName)
+		return files.ExistingTranslated(r.opt.Dir, r.in, r.getFormat(), r.fullName, r.translation(t))
 	}
 
 	if r.opt.File == "" {
@@ -173,4 +181,42 @@ func (r *runner) fail(ctx context.Context, res Result, err error) Result {
 	}
 
 	return res
+}
+
+func (r *runner) checkTranslation(t *api.Transcription) error {
+	if r.opt.Translate == "" {
+		return nil
+	}
+
+	tr := t.Translation
+	if tr == nil || tr.Status != api.TranslationFailed {
+		return nil
+	}
+
+	if tr.Error == "" {
+		return errors.New("translation failed")
+	}
+
+	return fmt.Errorf("translation failed: %s", tr.Error)
+}
+
+func (r *runner) translation(t *api.Transcription) files.Translation {
+	if r.opt.Translate == "" {
+		return files.Translation{}
+	}
+
+	tr := files.Translation{Lang: r.opt.Translate, Only: r.opt.TranslationMode == api.TranslationOnly}
+	if t != nil && t.Language != nil {
+		tr.Orig = *t.Language
+	}
+
+	return tr
+}
+
+func (r *runner) wrapTranslationErr(err error, id string) error {
+	if api.IsCode(err, api.CodeTranslationNotFound) {
+		return fmt.Errorf("no %s translation for %s", r.opt.Translate, id)
+	}
+
+	return err
 }

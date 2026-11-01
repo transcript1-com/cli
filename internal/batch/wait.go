@@ -25,6 +25,7 @@ func shouldAnnounce(announced bool, t *api.Transcription) bool {
 func (r *runner) wait(ctx context.Context, t *api.Transcription) (*api.Transcription, error) {
 	announced := false
 	outage := 0
+	missing := 0
 	var asked time.Time
 	for {
 		if shouldAnnounce(announced, t) {
@@ -32,7 +33,7 @@ func (r *runner) wait(ctx context.Context, t *api.Transcription) (*api.Transcrip
 			r.send(Transcribing)
 		}
 
-		if t.Terminal() {
+		if r.isSettled(t) {
 			return t, nil
 		}
 
@@ -41,7 +42,12 @@ func (r *runner) wait(ctx context.Context, t *api.Transcription) (*api.Transcrip
 		}
 
 		asked = time.Now()
-		next, err := r.c.Get(ctx, t.ID, waitSeconds)
+		next, err := r.c.GetTranslated(ctx, t.ID, waitSeconds, r.query())
+		if r.isPending(err, &missing) {
+			asked = time.Now()
+			continue
+		}
+
 		if err != nil {
 			outage, err = r.reconnect(ctx, err, outage)
 			if err != nil {
@@ -131,4 +137,43 @@ func buildJobError(t *api.Transcription) error {
 	}
 
 	return apiErr
+}
+
+func (r *runner) query() api.TranslationQuery {
+	if r.plain {
+		return api.TranslationQuery{}
+	}
+
+	return api.TranslationQuery{Mode: r.opt.TranslationMode, Language: r.opt.Translate}
+}
+
+// done once the transcript is terminal and the asked translation has ended
+func (r *runner) isSettled(t *api.Transcription) bool {
+	if !t.Terminal() {
+		return false
+	}
+
+	if r.plain || r.opt.Translate == "" || t.Status != api.StatusCompleted {
+		return true
+	}
+
+	tr := t.Translation
+	if tr == nil || tr.Language != r.opt.Translate {
+		return false
+	}
+
+	return tr.Status == api.TranslationCompleted || tr.Status == api.TranslationFailed
+}
+
+const maxMissingReads = 30
+
+// the worker adds the translation row a moment after the transcript completes
+func (r *runner) isPending(err error, missing *int) bool {
+	if !api.IsCode(err, api.CodeTranslationNotFound) {
+		return false
+	}
+
+	*missing++
+
+	return *missing <= maxMissingReads
 }

@@ -9,28 +9,30 @@ import (
 )
 
 type job struct {
-	id          string
-	status      string
-	platform    string
-	url         string
-	videoID     string
-	title       string
-	filename    string
-	size        int64
-	source      string
-	language    string
-	diarize     bool
-	idemKey     string
-	params      string
-	token       string
-	chunks      []api.Chunk
-	received    map[int]bool
-	data        []byte
-	polls       int
-	charged     int
-	errCode     string
-	createdAt   time.Time
-	completedAt time.Time
+	id           string
+	status       string
+	platform     string
+	url          string
+	videoID      string
+	title        string
+	filename     string
+	size         int64
+	source       string
+	language     string
+	diarize      bool
+	translateTo  string
+	translations []*translation
+	idemKey      string
+	params       string
+	token        string
+	chunks       []api.Chunk
+	received     map[int]bool
+	data         []byte
+	polls        int
+	charged      int
+	errCode      string
+	createdAt    time.Time
+	completedAt  time.Time
 }
 
 func (s *Server) addJob(j *job) {

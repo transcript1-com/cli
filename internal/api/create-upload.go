@@ -9,9 +9,10 @@ type uploadDescription struct {
 }
 
 type createUploadBody struct {
-	Upload   uploadDescription `json:"upload"`
-	Language string            `json:"language"`
-	Diarize  bool              `json:"diarize"`
+	Upload      uploadDescription `json:"upload"`
+	Language    string            `json:"language"`
+	Diarize     bool              `json:"diarize"`
+	TranslateTo string            `json:"translate_to,omitempty"`
 }
 
 func (c *Client) CreateUpload(ctx context.Context, idemKey, filename string, size int64, mime string, opt CreateOptions) (*Transcription, error) {
@@ -21,8 +22,9 @@ func (c *Client) CreateUpload(ctx context.Context, idemKey, filename string, siz
 			Size:     size,
 			MimeType: mime,
 		},
-		Language: opt.getLanguage(),
-		Diarize:  opt.Diarize,
+		Language:    opt.getLanguage(),
+		Diarize:     opt.Diarize,
+		TranslateTo: opt.TranslateTo,
 	}
 	res, err := c.postJSON(ctx, "/v1/transcriptions", nil, idemKey, body)
 	if err != nil {

@@ -131,3 +131,47 @@ func TestExisting(t *testing.T) {
 		}
 	})
 }
+
+func TestExistingTranslated(t *testing.T) {
+	t.Run("matches the only-mode name", func(t *testing.T) {
+		dir := t.TempDir()
+		touch(t, dir, "lecture.txt")
+		want := touch(t, dir, "lecture.de.txt")
+		got, ok := ExistingTranslated(dir, buildFileInput("/m/lecture.mp3"), "text", false, Translation{Lang: "de", Only: true})
+		if !ok || got != want {
+			t.Fatalf("got %q, %v", got, ok)
+		}
+	})
+
+	t.Run("matches any original language in both mode when unknown", func(t *testing.T) {
+		dir := t.TempDir()
+		want := touch(t, dir, "Anything [dQw4w9WgXcQ].en-de.txt")
+		got, ok := ExistingTranslated(dir, buildLinkInput(), "text", false, Translation{Lang: "de"})
+		if !ok || got != want {
+			t.Fatalf("got %q, %v", got, ok)
+		}
+	})
+
+	t.Run("does not match a plain or other-language file", func(t *testing.T) {
+		dir := t.TempDir()
+		touch(t, dir, "Anything [dQw4w9WgXcQ].txt")
+		touch(t, dir, "Anything [dQw4w9WgXcQ].en-fr.txt")
+		touch(t, dir, "Anything [dQw4w9WgXcQ].de.txt")
+		if got, ok := ExistingTranslated(dir, buildLinkInput(), "text", false, Translation{Lang: "de"}); ok {
+			t.Fatalf("found %q", got)
+		}
+	})
+
+	t.Run("a known original is exact", func(t *testing.T) {
+		dir := t.TempDir()
+		touch(t, dir, "lecture.en-de.txt")
+		in := buildFileInput("/m/lecture.mp3")
+		if _, ok := ExistingTranslated(dir, in, "text", false, Translation{Lang: "de", Orig: "fr"}); ok {
+			t.Fatal("matched the wrong original")
+		}
+
+		if _, ok := ExistingTranslated(dir, in, "text", false, Translation{Lang: "de", Orig: "en"}); !ok {
+			t.Fatal("missed the exact name")
+		}
+	})
+}

@@ -66,3 +66,97 @@ func TestNoWaitWritesNothing(t *testing.T) {
 		t.Fatal("created the default folder")
 	}
 }
+
+func TestTranslate(t *testing.T) {
+	t.Run("rejects bad flags with exit 2", func(t *testing.T) {
+		h := newHarness(t)
+		for _, args := range [][]string{
+			{"--translate", "deu", rickLink},
+			{"--translate", "DE", rickLink},
+			{"--translation", "only", rickLink},
+			{"--translate", "de", "--translation", "x", rickLink},
+		} {
+			if got := h.run(args...); got.code != 2 {
+				t.Fatalf("%v: code %d stderr %q", args, got.code, got.stderr)
+			}
+		}
+	})
+
+	t.Run("sends translate_to and names both-mode files", func(t *testing.T) {
+		h := newHarness(t)
+		got := h.run("--translate", "de", "-f", "srt", "-o", "out", rickLink, otherURL)
+		if got.code != 0 {
+			t.Fatalf("code %d stderr %q", got.code, got.stderr)
+		}
+
+		expectContains(t, h.read("out/Video "+rickID+" ["+rickID+"].en-de.srt"), "Welcome to the show.\n[de] Welcome to the show.")
+		for _, r := range h.srv.Requests() {
+			if r.Method == "POST" && r.Path == "/v1/transcriptions" {
+				expectContains(t, string(r.Body), `"translate_to":"de"`)
+			}
+		}
+	})
+
+	t.Run("only mode names files by language and skips existing", func(t *testing.T) {
+		h := newHarness(t)
+		got := h.run("--translate", "de", "--translation", "only", "-o", "out", rickLink, otherURL)
+		if got.code != 0 {
+			t.Fatalf("code %d stderr %q", got.code, got.stderr)
+		}
+
+		expectContains(t, h.read("out/Video "+rickID+" ["+rickID+"].de.txt"), "[de] Welcome to the show.")
+		before := len(h.srv.Requests())
+		h.run("--translate", "de", "--translation", "only", "-o", "out", rickLink, otherURL)
+		for _, r := range h.srv.Requests()[before:] {
+			if r.Method == "POST" {
+				t.Fatalf("created again: %+v", r)
+			}
+		}
+	})
+
+	t.Run("get requests the translation and waits", func(t *testing.T) {
+		h := newHarness(t)
+		h.srv.TranslatePolls = 3
+		h.run("--no-wait", rickLink)
+		got := h.run("get", "--translate", "fr", "tr_1")
+		if got.code != 0 {
+			t.Fatalf("code %d stderr %q", got.code, got.stderr)
+		}
+
+		if got.stdout != "Welcome to the show.\n[fr] Welcome to the show.\nThanks for having me.\n[fr] Thanks for having me.\n" {
+			t.Fatalf("stdout %q", got.stdout)
+		}
+
+		posted := false
+		for _, r := range h.srv.Requests() {
+			if r.Method == "POST" && r.Path == "/v1/transcriptions/tr_1/translations" {
+				posted = true
+			}
+		}
+
+		if !posted {
+			t.Fatal("no POST translations")
+		}
+	})
+
+	t.Run("a failed translation exits 1 and the others continue", func(t *testing.T) {
+		h := newHarness(t)
+		h.srv.TranslateFail = "model_error"
+		got := h.run("--translate", "de", "-o", "out", rickLink, otherURL)
+		if got.code != 1 {
+			t.Fatalf("code %d stderr %q", got.code, got.stderr)
+		}
+
+		expectContains(t, got.stderr, "translation failed: model_error")
+	})
+
+	t.Run("json carries translation", func(t *testing.T) {
+		h := newHarness(t)
+		got := h.run("--translate", "de", "--translation", "only", "--json", rickLink)
+		if got.code != 0 {
+			t.Fatalf("code %d stderr %q", got.code, got.stderr)
+		}
+
+		expectContains(t, got.stdout, `[de] Welcome to the show.`)
+	})
+}

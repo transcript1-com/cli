@@ -9,6 +9,10 @@ import (
 )
 
 func Existing(dir string, in inputs.Input, format string, fullName bool) (string, bool) {
+	return ExistingTranslated(dir, in, format, fullName, Translation{})
+}
+
+func ExistingTranslated(dir string, in inputs.Input, format string, fullName bool, tr Translation) (string, bool) {
 	if in.Kind == inputs.Link {
 		if in.VideoID == "" {
 			return "", false
@@ -20,17 +24,32 @@ func Existing(dir string, in inputs.Input, format string, fullName bool) (string
 		return "", false
 	}
 
-	exact := Name(in, "", format, fullName)
-	suffix := " [" + Sanitize(in.VideoID) + "]" + Ext(format)
+	ext := Ext(format)
+	exact := baseName(in, "", fullName)
+	suffix := " [" + Sanitize(in.VideoID) + "]"
 	for _, e := range entries {
 		if e.IsDir() {
 			continue
 		}
 
 		name := e.Name()
-		match := name == exact
+		stem, ok := strings.CutSuffix(name, ext)
+		if !ok {
+			continue
+		}
+
+		if tr.Lang != "" {
+			cut := strings.LastIndex(stem, ".")
+			if cut < 0 || !tr.matches(stem[cut+1:]) {
+				continue
+			}
+
+			stem = stem[:cut]
+		}
+
+		match := stem == exact
 		if in.Kind == inputs.Link {
-			match = strings.HasSuffix(name, suffix)
+			match = strings.HasSuffix(stem, suffix)
 		}
 
 		if match {

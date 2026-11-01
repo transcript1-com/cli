@@ -34,6 +34,10 @@ type Server struct {
 	PollErrors      int
 	PollErrorStatus int
 	PollDrop        bool
+	// TranslatePolls is how many reads a translation takes to finish, at least one
+	TranslatePolls int
+	// TranslateFail makes every translation end failed with this error
+	TranslateFail string
 
 	LoginInterval     int
 	LoginExpiresIn    int
@@ -86,6 +90,7 @@ func New(t testing.TB) *Server {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /v1/transcriptions", s.requireAuth(s.create))
 	mux.HandleFunc("GET /v1/transcriptions/{id}", s.requireAuth(s.get))
+	mux.HandleFunc("POST /v1/transcriptions/{id}/translations", s.requireAuth(s.translate))
 	mux.HandleFunc("DELETE /v1/transcriptions/{id}", s.requireAuth(s.remove))
 	mux.HandleFunc("PUT /v1/transcriptions/{id}/upload/chunks/{index}", s.putChunk)
 	mux.HandleFunc("GET /v1/transcriptions/{id}/upload", s.requireAuth(s.getProgress))

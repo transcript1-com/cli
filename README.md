@@ -82,6 +82,17 @@ transcript1 --json 'https://youtu.be/dQw4w9WgXcQ'
 
 Run `transcript1 get <id>` to fetch an earlier transcription.
 
+Translate with `--translate <code>` (two letters, e.g. `de`); translation is free. `--translation both|only` (default `both`)
+keeps the original with the translation under each line, or outputs the translation alone. Files are named
+`<name>.<orig>-<code>.<ext>` for `both` and `<name>.<code>.<ext>` for `only`, for example `talk.en-de.srt`. Works with
+`transcript1 get --translate de <id>` too, which requests the translation and waits for it. A failed translation fails
+that input (exit 1) with `translation failed: ...`.
+
+```sh
+transcript1 --translate de -f srt -o talk.en-de.srt talk.mp3
+transcript1 get --translate es --translation only tr_123
+```
+
 ## Update
 
 ```sh

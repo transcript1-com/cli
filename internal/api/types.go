@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"net/url"
 	"slices"
 )
 
@@ -26,7 +27,44 @@ type Transcription struct {
 	Reused           bool            `json:"reused"`
 	Error            *JobError       `json:"error"`
 	Upload           *UploadPlan     `json:"upload"`
+	Translation      *Translation    `json:"translation"`
+	Translations     []Translation   `json:"translations"`
 	Raw              json.RawMessage `json:"-"`
+}
+
+const (
+	TranslationProcessing = "processing"
+	TranslationCompleted  = "completed"
+	TranslationFailed     = "failed"
+
+	TranslationBoth = "both"
+	TranslationOnly = "only"
+)
+
+type Translation struct {
+	Language string `json:"language"`
+	Status   string `json:"status"`
+	Error    string `json:"error"`
+}
+
+// TranslationQuery selects the translation a read applies; the zero value selects none.
+type TranslationQuery struct {
+	Mode     string
+	Language string
+}
+
+func (q TranslationQuery) apply(query url.Values) {
+	if q.Language == "" {
+		return
+	}
+
+	mode := q.Mode
+	if mode == "" {
+		mode = TranslationBoth
+	}
+
+	query.Set("translation", mode)
+	query.Set("translation_language", q.Language)
 }
 
 type Source struct {
@@ -85,6 +123,8 @@ type CreateOptions struct {
 	Source   string
 	Language string
 	Diarize  bool
+	// TranslateTo is a two-letter code, empty for no translation
+	TranslateTo string
 }
 
 func (t *Transcription) Terminal() bool {

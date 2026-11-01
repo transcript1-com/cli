@@ -192,7 +192,7 @@ func buildPrefix(seg segment) string {
 	return seg.speaker + ": "
 }
 
-func (j *job) render(format string, timestamps bool) (string, string) {
+func (j *job) render(format string, timestamps bool, view *translationView) (string, string) {
 	var b strings.Builder
 	switch format {
 	case "srt":
@@ -201,7 +201,7 @@ func (j *job) render(format string, timestamps bool) (string, string) {
 				b.WriteString("\n")
 			}
 
-			fmt.Fprintf(&b, "%d\n%s --> %s\n%s%s\n", i+1, formatCueTime(seg.start, ","), formatCueTime(seg.end, ","), buildPrefix(seg), seg.text)
+			fmt.Fprintf(&b, "%d\n%s --> %s\n%s%s\n", i+1, formatCueTime(seg.start, ","), formatCueTime(seg.end, ","), buildPrefix(seg), view.body(i, seg))
 		}
 
 		return "application/x-subrip", b.String()
@@ -217,18 +217,18 @@ func (j *job) render(format string, timestamps bool) (string, string) {
 				voice = "<v " + seg.speaker + ">"
 			}
 
-			fmt.Fprintf(&b, "%s --> %s\n%s%s\n", formatCueTime(seg.start, "."), formatCueTime(seg.end, "."), voice, seg.text)
+			fmt.Fprintf(&b, "%s --> %s\n%s%s\n", formatCueTime(seg.start, "."), formatCueTime(seg.end, "."), voice, view.body(i, seg))
 		}
 
 		return "text/vtt", b.String()
 	}
 
-	for _, seg := range j.listSegments() {
+	for i, seg := range j.listSegments() {
 		if timestamps {
 			b.WriteString("[" + formatClock(seg.start) + "] ")
 		}
 
-		b.WriteString(buildPrefix(seg) + seg.text + "\n")
+		b.WriteString(buildPrefix(seg) + view.body(i, seg) + "\n")
 	}
 
 	return "text/plain; charset=utf-8", b.String()

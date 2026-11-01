@@ -74,3 +74,18 @@ func TestName(t *testing.T) {
 		}
 	})
 }
+
+func TestNameTranslated(t *testing.T) {
+	file := buildFileInput("/m/lecture.mp3")
+	cases := map[string]Translation{
+		"lecture.de.srt":      {Lang: "de", Only: true},
+		"lecture.en-de.srt":   {Lang: "de", Orig: "EN"},
+		"lecture.orig-de.srt": {Lang: "de"},
+		"lecture.srt":         {},
+	}
+	for want, tr := range cases {
+		if got := NameTranslated(file, "", "srt", false, tr); got != want {
+			t.Fatalf("got %q want %q", got, want)
+		}
+	}
+}

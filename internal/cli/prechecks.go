@@ -24,18 +24,20 @@ func (s *settings) buildOptions(n int) batch.Options {
 	dir, file := files.Target(s.out, n)
 
 	return batch.Options{
-		Format:     s.format,
-		Timestamps: s.timestamps,
-		Speakers:   s.speakers,
-		Language:   s.language,
-		Source:     s.source,
-		Fresh:      s.fresh,
-		Overwrite:  s.overwrite,
-		NoWait:     s.noWait,
-		JSON:       s.json,
-		Jobs:       s.jobs,
-		Dir:        dir,
-		File:       file,
+		Format:          s.format,
+		Timestamps:      s.timestamps,
+		Speakers:        s.speakers,
+		Language:        s.language,
+		Source:          s.source,
+		Fresh:           s.fresh,
+		Overwrite:       s.overwrite,
+		NoWait:          s.noWait,
+		JSON:            s.json,
+		Jobs:            s.jobs,
+		Translate:       s.translate,
+		TranslationMode: s.translationMode(),
+		Dir:             dir,
+		File:            file,
 	}
 }
 
@@ -88,4 +90,16 @@ func (e Env) buildClient() (*api.Client, error) {
 	}
 
 	return api.New(config.APIURL(e.Getenv), key), nil
+}
+
+func (s *settings) translationMode() string {
+	if s.translate == "" {
+		return ""
+	}
+
+	if s.translation == "" {
+		return "both"
+	}
+
+	return s.translation
 }

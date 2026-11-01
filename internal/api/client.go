@@ -286,3 +286,11 @@ func decodeTranscription(res *response) (*Transcription, error) {
 
 	return tr, nil
 }
+
+func decodeJSON(res *response, out any) error {
+	if err := json.Unmarshal(res.Body, out); err != nil {
+		return fmt.Errorf("the server sent an unreadable answer (HTTP %d): %w", res.Status, err)
+	}
+
+	return nil
+}

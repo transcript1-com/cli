@@ -46,7 +46,7 @@ func (s *Server) createLink(w http.ResponseWriter, key string, reuse bool, body 
 		return
 	}
 
-	params := fmt.Sprintf("link|%s|%s|%s|%t", canonical, body.Source, body.Language, body.Diarize)
+	params := fmt.Sprintf("link|%s|%s|%s|%t|%s", canonical, body.Source, body.Language, body.Diarize, body.TranslateTo)
 	if s.replay(w, key, params) {
 		return
 	}
@@ -68,16 +68,17 @@ func (s *Server) createLink(w http.ResponseWriter, key string, reuse bool, body 
 	}
 
 	j := &job{
-		status:   api.StatusQueued,
-		platform: platform,
-		url:      canonical,
-		videoID:  videoID,
-		title:    title,
-		source:   body.Source,
-		language: body.Language,
-		diarize:  body.Diarize,
-		idemKey:  key,
-		params:   params,
+		status:      api.StatusQueued,
+		platform:    platform,
+		url:         canonical,
+		videoID:     videoID,
+		title:       title,
+		source:      body.Source,
+		language:    body.Language,
+		diarize:     body.Diarize,
+		translateTo: body.TranslateTo,
+		idemKey:     key,
+		params:      params,
 	}
 	s.addJob(j)
 	s.charge(j)

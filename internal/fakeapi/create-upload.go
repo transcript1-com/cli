@@ -39,8 +39,8 @@ func (s *Server) createUpload(w http.ResponseWriter, key string, body createBody
 		return
 	}
 
-	params := fmt.Sprintf("upload|%s|%d|%s|%s|%s|%t",
-		u.Filename, u.Size, u.MimeType, body.Source, body.Language, body.Diarize)
+	params := fmt.Sprintf("upload|%s|%d|%s|%s|%s|%t|%s",
+		u.Filename, u.Size, u.MimeType, body.Source, body.Language, body.Diarize, body.TranslateTo)
 	if s.replay(w, key, params) {
 		return
 	}
@@ -50,17 +50,18 @@ func (s *Server) createUpload(w http.ResponseWriter, key string, body createBody
 	}
 
 	j := &job{
-		status:   api.StatusAwaitingUpload,
-		platform: "upload",
-		filename: u.Filename,
-		size:     u.Size,
-		source:   body.Source,
-		language: body.Language,
-		diarize:  body.Diarize,
-		idemKey:  key,
-		params:   params,
-		chunks:   planChunks(u.Size, s.ChunkSize),
-		received: map[int]bool{},
+		status:      api.StatusAwaitingUpload,
+		platform:    "upload",
+		filename:    u.Filename,
+		size:        u.Size,
+		source:      body.Source,
+		language:    body.Language,
+		diarize:     body.Diarize,
+		translateTo: body.TranslateTo,
+		idemKey:     key,
+		params:      params,
+		chunks:      planChunks(u.Size, s.ChunkSize),
+		received:    map[int]bool{},
 	}
 	s.addJob(j)
 	s.issueToken(j)

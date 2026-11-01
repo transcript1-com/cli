@@ -17,6 +17,7 @@ type settings struct {
 	fresh, overwrite              bool
 	noWait, json, quiet           bool
 	jobs                          int
+	translate, translation        string
 	version                       bool
 }
 
@@ -71,6 +72,8 @@ func defineFlags(fs *flag.FlagSet, s *settings, get bool) {
 	fs.BoolVar(&s.noWait, "no-wait", false, "")
 	fs.BoolVar(&s.json, "json", false, "")
 	fs.BoolVar(&s.version, "version", false, "")
+	fs.StringVar(&s.translate, "translate", "", "")
+	fs.StringVar(&s.translation, "translation", "", "")
 	s.source = "auto"
 	s.jobs = defaultJobs
 	if get {

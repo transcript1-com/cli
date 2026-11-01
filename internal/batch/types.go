@@ -13,6 +13,8 @@ type Options struct {
 	NoWait, JSON         bool
 	Jobs                 int
 	Dir, File            string
+	// Translate is a two-letter code, TranslationMode is both or only
+	Translate, TranslationMode string
 }
 
 type Status int

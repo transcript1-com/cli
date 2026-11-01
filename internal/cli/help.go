@@ -31,6 +31,9 @@ Flags:
       --language <code>            ISO 639-1 code or auto (default auto)
       --source auto|captions|stt   transcript source (default auto)
                                    captions: YouTube, X, TikTok, Bluesky, Dailymotion and LinkedIn
+      --translate <code>           also translate to a two-letter language (de, es, ...)
+      --translation both|only      with --translate: original and translation, or the
+                                   translation alone (default both)
       --jobs <n>                   inputs running at once, 1-20 (default 2)
       --fresh                      do not reuse a link transcription from
                                    the last 24 hours
@@ -40,7 +43,8 @@ Flags:
       --json                       one JSON line per input on stdout
   -q, --quiet                      no progress or summary, only errors
 
-get accepts -f, -o, --timestamps, --no-wait, --json and -q.
+With --translate, files are named <name>.<orig>-<code>.<ext> (both) or <name>.<code>.<ext> (only).
+get accepts -f, -o, --timestamps, --translate, --translation, --no-wait, --json and -q.
 login accepts --with-key (paste an API key) and --no-browser (only print the link).
 
 Examples:

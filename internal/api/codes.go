@@ -19,6 +19,9 @@ const (
 	CodeTooManyActiveJobs   = "too_many_active_jobs"
 	CodeInternalError       = "internal_error"
 	CodeServiceUnavailable  = "service_unavailable"
+
+	CodeTranslationNotFound = "translation_not_found"
+	CodeTranscriptNotReady  = "transcript_not_ready"
 )
 
 const (

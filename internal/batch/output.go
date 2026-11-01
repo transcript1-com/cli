@@ -61,13 +61,13 @@ func (r *runner) buildPath(res Result) string {
 		title = res.T.Media.Title
 	}
 
-	return filepath.Join(r.opt.Dir, files.Name(r.in, title, r.getFormat(), r.fullName))
+	return filepath.Join(r.opt.Dir, files.NameTranslated(r.in, title, r.getFormat(), r.fullName, r.translation(res.T)))
 }
 
 func (r *runner) buildContent(ctx context.Context, res *Result) ([]byte, error) {
 	if r.getFormat() != files.FormatJSON {
-		data, err := r.c.Render(ctx, res.T.ID, r.getFormat(), r.opt.Timestamps)
-		return addNewline(data), err
+		data, err := r.c.RenderTranslated(ctx, res.T.ID, r.getFormat(), r.opt.Timestamps, r.query())
+		return addNewline(data), r.wrapTranslationErr(err, res.T.ID)
 	}
 
 	if err := r.loadTranscript(ctx, res); err != nil {
@@ -88,13 +88,13 @@ func (r *runner) writeObject(ctx context.Context, res Result) Result {
 }
 
 func (r *runner) loadTranscript(ctx context.Context, res *Result) error {
-	if hasTranscript(res.T.Raw) {
+	if r.opt.Translate == "" && hasTranscript(res.T.Raw) {
 		return nil
 	}
 
-	t, err := r.c.Get(ctx, res.T.ID, 0)
+	t, err := r.c.GetTranslated(ctx, res.T.ID, 0, r.query())
 	if err != nil {
-		return err
+		return r.wrapTranslationErr(err, res.T.ID)
 	}
 
 	t.Reused = res.T.Reused
