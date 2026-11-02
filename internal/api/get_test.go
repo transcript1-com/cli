@@ -126,3 +126,54 @@ func TestTranslate(t *testing.T) {
 		t.Fatalf("got %+v", tr)
 	}
 }
+
+func TestGetLiveTranscription(t *testing.T) {
+	body := `{"id":"tr_live","object":"transcription","status":"live",` +
+		`"source":{"platform":"live","session_id":"lv_abc"},"media":null,` +
+		`"transcript_source":"live","language":null,"billed_minutes":null,"error":null}`
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, 200, body)
+	})
+
+	t.Run("decodes a running session as not terminal", func(t *testing.T) {
+		tr, err := c.Get(context.Background(), "tr_live", 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if tr.Status != "live" || tr.Source.Platform != "live" {
+			t.Fatalf("got %+v", tr)
+		}
+
+		if tr.TranscriptSource == nil || *tr.TranscriptSource != "live" {
+			t.Fatalf("got %+v", tr)
+		}
+
+		if tr.Media != nil || tr.Terminal() {
+			t.Fatalf("got %+v", tr)
+		}
+
+		if string(tr.Raw) != body {
+			t.Fatalf("raw %s", tr.Raw)
+		}
+	})
+
+	t.Run("decodes a saved session as completed", func(t *testing.T) {
+		saved, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+			writeJSON(w, 200, `{"id":"tr_live","status":"completed","source":{"platform":"live","session_id":"lv_abc"},`+
+				`"media":{"duration_seconds":125.5},"transcript_source":"live","language":"en","billed_minutes":3}`)
+		})
+		tr, err := saved.Get(context.Background(), "tr_live", 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if !tr.Terminal() || tr.Source.Platform != "live" || tr.Source.URL != "" || tr.Source.Filename != "" {
+			t.Fatalf("got %+v", tr)
+		}
+
+		if tr.BilledMinutes == nil || *tr.BilledMinutes != 3 || tr.Media == nil || *tr.Media.DurationSeconds != 125.5 {
+			t.Fatalf("got %+v", tr)
+		}
+	})
+}

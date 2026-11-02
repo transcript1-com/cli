@@ -75,6 +75,11 @@ func buildInput(t *api.Transcription) inputs.Input {
 			in.VideoID = t.ID
 		}
 
+		// a live session has no url, name the line after the transcription
+		if in.Raw == "" {
+			in.Raw = t.ID
+		}
+
 		return in
 	}
 
