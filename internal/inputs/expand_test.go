@@ -100,6 +100,74 @@ func TestExpandLink(t *testing.T) {
 	})
 }
 
+func TestExpandLinkWithoutScheme(t *testing.T) {
+	tests := []struct {
+		raw      string
+		platform string
+		url      string
+		videoID  string
+	}{
+		{"youtu.be/dQw4w9WgXcQ", "youtube", wantCanonical, wantID},
+		{"youtube.com/watch?v=dQw4w9WgXcQ", "youtube", wantCanonical, wantID},
+		{"x.com/jack/status/20", "x", "https://x.com/jack/status/20", ""},
+		{"www.tiktok.com/@scout2015/video/6718335390845095173", "tiktok", "https://www.tiktok.com/@scout2015/video/6718335390845095173", ""},
+	}
+	for _, tt := range tests {
+		t.Run("reads "+tt.raw+" as a link", func(t *testing.T) {
+			t.Chdir(t.TempDir())
+			got, err := Expand([]string{tt.raw}, strings.NewReader(""))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			want := Input{Raw: tt.raw, Kind: Link, Platform: tt.platform, URL: tt.url, VideoID: tt.videoID}
+			if len(got) != 1 || got[0] != want {
+				t.Fatalf("got %+v, want %+v", got, want)
+			}
+		})
+	}
+
+	t.Run("still prefers an existing local file", func(t *testing.T) {
+		dir := t.TempDir()
+		touch(t, dir, "youtu.be/dQw4w9WgXcQ", 1)
+		t.Chdir(dir)
+		got, err := Expand([]string{"youtu.be/dQw4w9WgXcQ"}, strings.NewReader(""))
+		if err == nil && len(got) == 1 && got[0].Kind == Link {
+			t.Fatalf("got a link %+v, want the local path to win", got)
+		}
+	})
+
+	t.Run("reads a local file in a temp dir as a file", func(t *testing.T) {
+		dir := t.TempDir()
+		p := touch(t, dir, "clip.mp4", 3)
+		got, err := Expand([]string{p}, strings.NewReader(""))
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if len(got) != 1 || got[0].Kind != File {
+			t.Fatalf("got %+v", got)
+		}
+	})
+
+	t.Run("keeps the old error for a missing path", func(t *testing.T) {
+		t.Chdir(t.TempDir())
+		expectError(t, []string{"nothing/here.mp4"}, "nothing/here.mp4: no such file or folder")
+	})
+
+	t.Run("reads scheme-less links from a list", func(t *testing.T) {
+		t.Chdir(t.TempDir())
+		got, err := Expand([]string{"-"}, strings.NewReader("youtu.be/dQw4w9WgXcQ\n"))
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if len(got) != 1 || got[0].Kind != Link || got[0].VideoID != wantID || got[0].Raw != "youtu.be/dQw4w9WgXcQ" {
+			t.Fatalf("got %+v", got)
+		}
+	})
+}
+
 func TestExpandFile(t *testing.T) {
 	dir := t.TempDir()
 
