@@ -1,3 +1,4 @@
 /dist/
 /transcript1
 *.exe
+/.wrangler/
