@@ -13,7 +13,7 @@ import (
 )
 
 const liveRaw = `{"id":"tr_live","status":"completed","source":{"platform":"live","session_id":"lv_abc"},` +
-	`"media":{"duration_seconds":125},"transcript_source":"live","language":"en","billed_minutes":3,"future_field":1}`
+	`"media":{"duration_seconds":125},"transcript_source":"live","language":"en","billed_credits":36,"future_field":1}`
 
 func fetchLive(t *testing.T, opt batch.Options) batch.Result {
 	t.Helper()
@@ -59,7 +59,7 @@ func TestGetLiveTranscription(t *testing.T) {
 		done := res
 		done.Status = batch.Done
 		r.Event(buildFinishEvent(0, res.Input, done))
-		want := "[1/1] tr_live: transcribing\n[1/1] tr_live: done · 3 min\n"
+		want := "[1/1] tr_live: transcribing\n[1/1] tr_live: done · 36 credits\n"
 		if buf.String() != want {
 			t.Fatalf("output = %q, want %q", buf.String(), want)
 		}

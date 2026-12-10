@@ -360,7 +360,7 @@ func TestNoticeSuppressed(t *testing.T) {
 			t.Fatalf("code %d calls %d stdout %q", got.code, *calls, got.stdout)
 		}
 
-		if !strings.HasSuffix(got.stderr, "1 min used\n"+noticeLine+"\n") {
+		if !strings.HasSuffix(got.stderr, "Billed: 12 credits\n"+noticeLine+"\n") {
 			t.Fatalf("stderr %q", got.stderr)
 		}
 	})

@@ -17,7 +17,7 @@ type pool struct {
 	emit         func(Event)
 	full         map[int]bool
 	results      []Result
-	outOfMinutes atomic.Bool
+	outOfCredits atomic.Bool
 	stop         context.CancelFunc
 	mu           sync.Mutex
 	authErr      error
@@ -83,8 +83,8 @@ func (p *pool) runInput(ctx context.Context, i int) Result {
 		return res
 	}
 
-	if p.outOfMinutes.Load() {
-		res.Status = SkippedMinutes
+	if p.outOfCredits.Load() {
+		res.Status = SkippedCredits
 		p.emit(Event{
 			Index:  i,
 			Input:  res.Input,
@@ -126,8 +126,8 @@ func (p *pool) recordResult(res Result) {
 		return
 	}
 
-	if api.IsCode(res.Err, api.CodeInsufficientMinutes, api.CodeNoActivePlan) {
-		p.outOfMinutes.Store(true)
+	if api.IsCode(res.Err, api.CodeInsufficientCredits, api.CodeNoActivePlan) {
+		p.outOfCredits.Store(true)
 	}
 
 	if !api.IsCode(res.Err, api.CodeUnauthorized) {

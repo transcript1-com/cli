@@ -23,7 +23,7 @@ func buildFileInput(name string) inputs.Input {
 }
 
 func buildBilled(n int) *api.Transcription {
-	return &api.Transcription{ID: "tr_1", BilledMinutes: &n}
+	return &api.Transcription{ID: "tr_1", BilledCredits: &n}
 }
 
 func buildFinishEvent(index int, in inputs.Input, res batch.Result) batch.Event {
@@ -49,7 +49,7 @@ func TestPlainProgress(t *testing.T) {
 	r.Event(buildFinishEvent(1, in, batch.Result{Status: batch.Done, T: buildBilled(12), File: "transcripts/lecture.txt"}))
 	want := "[2/5] lecture.mp3: uploading\n" +
 		"[2/5] lecture.mp3: transcribing\n" +
-		"[2/5] lecture.mp3: done · 12 min · transcripts/lecture.txt\n"
+		"[2/5] lecture.mp3: done · 12 credits · transcripts/lecture.txt\n"
 	if buf.String() != want {
 		t.Fatalf("output = %q, want %q", buf.String(), want)
 	}
@@ -73,18 +73,16 @@ func TestPlainStages(t *testing.T) {
 		var buf bytes.Buffer
 		r := NewReporter(&buf, Plain, 1, false)
 		r.Event(buildFinishEvent(0, in, batch.Result{Status: batch.Done, T: buildBilled(3)}))
-		if buf.String() != "[1/1] a.mp3: done · 3 min\n" {
+		if buf.String() != "[1/1] a.mp3: done · 3 credits\n" {
 			t.Fatalf("output = %q", buf.String())
 		}
 	})
 
-	t.Run("a done line shows billed seconds as minutes and seconds", func(t *testing.T) {
+	t.Run("a done line shows the billed credits", func(t *testing.T) {
 		var buf bytes.Buffer
 		r := NewReporter(&buf, Plain, 1, false)
-		tr := buildBilled(1)
-		tr.BilledSeconds = new(35)
-		r.Event(buildFinishEvent(0, in, batch.Result{Status: batch.Done, T: tr}))
-		if buf.String() != "[1/1] a.mp3: done · 35 s\n" {
+		r.Event(buildFinishEvent(0, in, batch.Result{Status: batch.Done, T: buildBilled(1)}))
+		if buf.String() != "[1/1] a.mp3: done · 1 credit\n" {
 			t.Fatalf("output = %q", buf.String())
 		}
 	})
@@ -104,8 +102,8 @@ func TestPlainStages(t *testing.T) {
 		var buf bytes.Buffer
 		r := NewReporter(&buf, Plain, 2, false)
 		r.Event(buildFinishEvent(0, in, batch.Result{Status: batch.Skipped, File: "out/a.txt"}))
-		r.Event(buildFinishEvent(1, in, batch.Result{Status: batch.SkippedMinutes}))
-		want := "[1/2] a.mp3: skipped (already exists: out/a.txt)\n[2/2] a.mp3: skipped (out of minutes)\n"
+		r.Event(buildFinishEvent(1, in, batch.Result{Status: batch.SkippedCredits}))
+		want := "[1/2] a.mp3: skipped (already exists: out/a.txt)\n[2/2] a.mp3: skipped (out of credits)\n"
 		if buf.String() != want {
 			t.Fatalf("output = %q, want %q", buf.String(), want)
 		}

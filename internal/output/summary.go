@@ -8,17 +8,17 @@ import (
 )
 
 func buildSummaryLine(results []batch.Result) string {
-	var done, failed, skipped, running, used int
+	var done, failed, skipped, running, billed int
 	for _, res := range results {
 		switch res.Status {
 		case batch.Done:
 			done++
-			used += getBilledSeconds(res)
+			billed += getBilledCredits(res)
 		case batch.Started:
 			done++
 		case batch.Failed, batch.Interrupted:
 			failed++
-		case batch.Skipped, batch.SkippedMinutes:
+		case batch.Skipped, batch.SkippedCredits:
 			skipped++
 		case batch.StillRunning:
 			running++
@@ -40,5 +40,5 @@ func buildSummaryLine(results []batch.Result) string {
 		}
 	}
 
-	return strings.Join(parts, ", ") + " · " + FormatSeconds(used) + " used"
+	return strings.Join(parts, ", ") + " · Billed: " + FormatCredits(billed)
 }

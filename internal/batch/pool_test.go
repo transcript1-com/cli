@@ -113,9 +113,9 @@ func TestOrderAndConcurrency(t *testing.T) {
 	})
 }
 
-func TestOutOfMinutes(t *testing.T) {
+func TestOutOfCredits(t *testing.T) {
 	srv, c := setup(t)
-	srv.MinutesLeft = 2
+	srv.CreditsLeft = 2 * srv.CreditsPerJob
 	var ev events
 	results, err := Run(context.Background(), c, buildLinks(4), Options{Jobs: 1}, ev.emit)
 	if err != nil {
@@ -124,11 +124,11 @@ func TestOutOfMinutes(t *testing.T) {
 
 	t.Run("finishes the paid inputs and stops at the first refusal", func(t *testing.T) {
 		got := []Status{results[0].Status, results[1].Status, results[2].Status, results[3].Status}
-		if want := []Status{Done, Done, Failed, SkippedMinutes}; !slices.Equal(got, want) {
+		if want := []Status{Done, Done, Failed, SkippedCredits}; !slices.Equal(got, want) {
 			t.Fatalf("statuses %v", got)
 		}
 
-		if !api.IsCode(results[2].Err, api.CodeInsufficientMinutes) {
+		if !api.IsCode(results[2].Err, api.CodeInsufficientCredits) {
 			t.Fatalf("err %v", results[2].Err)
 		}
 	})
@@ -145,7 +145,7 @@ func TestOutOfMinutes(t *testing.T) {
 			t.Fatalf("events %+v", list)
 		}
 
-		if list[0].Result.Status != SkippedMinutes {
+		if list[0].Result.Status != SkippedCredits {
 			t.Fatalf("events %+v", list)
 		}
 	})

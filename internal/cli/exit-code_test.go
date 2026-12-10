@@ -23,15 +23,15 @@ func TestFailedInputExit1(t *testing.T) {
 	expectContains(t, got.stderr, "transcript1: "+rickLink+": no_speech", "1 failed")
 }
 
-func TestSkippedForMinutesExit1(t *testing.T) {
+func TestSkippedForCreditsExit1(t *testing.T) {
 	h := newHarness(t)
-	h.srv.MinutesLeft = 1
+	h.srv.CreditsLeft = h.srv.CreditsPerJob
 	got := h.run("--jobs", "1", "-o", "out", rickLink, otherURL, thirdURL)
 	if got.code != 1 {
 		t.Fatalf("code %d stderr %q", got.code, got.stderr)
 	}
 
-	expectContains(t, got.stderr, "insufficient_minutes", "1 done, 1 failed, 1 skipped")
+	expectContains(t, got.stderr, "insufficient_credits", "1 done, 1 failed, 1 skipped")
 }
 
 func TestSkippedExistingExit0(t *testing.T) {

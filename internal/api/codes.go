@@ -8,7 +8,7 @@ const (
 	CodeUnauthorized        = "unauthorized"
 	CodeInsufficientScope   = "insufficient_scope"
 	CodeEmailNotVerified    = "email_not_verified"
-	CodeInsufficientMinutes = "insufficient_minutes"
+	CodeInsufficientCredits = "insufficient_credits"
 	CodeNoActivePlan        = "no_active_plan"
 	CodeNotFound            = "not_found"
 	CodeUploadIncomplete    = "upload_incomplete"

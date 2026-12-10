@@ -10,7 +10,7 @@ import (
 
 var allCodes = []string{
 	api.CodeInvalidRequest, api.CodeInvalidURL, api.CodeUnsupportedPlatform, api.CodeUnsupportedMedia,
-	api.CodeUnauthorized, api.CodeInsufficientScope, api.CodeEmailNotVerified, api.CodeInsufficientMinutes,
+	api.CodeUnauthorized, api.CodeInsufficientScope, api.CodeEmailNotVerified, api.CodeInsufficientCredits,
 	api.CodeNoActivePlan, api.CodeNotFound, api.CodeUploadIncomplete, api.CodeInvalidState,
 	api.CodeIdempotencyConflict, api.CodeMediaTooLarge, api.CodeRateLimited, api.CodeTooManyActiveJobs,
 	api.CodeInternalError, api.CodeServiceUnavailable,

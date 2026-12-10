@@ -56,8 +56,8 @@ func buildJSONObject(r batch.Result) (map[string]any, error) {
 		}
 
 		return obj, nil
-	case batch.SkippedMinutes:
-		return map[string]any{"input": r.Input.Raw, "skipped": "out_of_minutes"}, nil
+	case batch.SkippedCredits:
+		return map[string]any{"input": r.Input.Raw, "skipped": "out_of_credits"}, nil
 	}
 
 	if !hasJob(r) {

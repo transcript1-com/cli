@@ -90,25 +90,25 @@ func (s *Server) recordPeak() {
 	s.peakActive = max(s.peakActive, s.countActive())
 }
 
-func (s *Server) isMinutesShort() bool {
-	if s.MinutesLeft < 0 {
+func (s *Server) isCreditsShort() bool {
+	if s.CreditsLeft < 0 {
 		return false
 	}
 
-	return s.MinutesLeft < s.MinutesPerJob
+	return s.CreditsLeft < s.CreditsPerJob
 }
 
 func (s *Server) charge(j *job) {
-	if s.MinutesLeft >= 0 {
-		s.MinutesLeft -= s.MinutesPerJob
+	if s.CreditsLeft >= 0 {
+		s.CreditsLeft -= s.CreditsPerJob
 	}
 
-	j.charged = s.MinutesPerJob
+	j.charged = s.CreditsPerJob
 }
 
 func (s *Server) refund(j *job) {
-	if s.MinutesLeft >= 0 {
-		s.MinutesLeft += j.charged
+	if s.CreditsLeft >= 0 {
+		s.CreditsLeft += j.charged
 	}
 
 	j.charged = 0

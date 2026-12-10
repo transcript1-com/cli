@@ -87,8 +87,7 @@ func (s *Server) serialize(j *job, transcript bool) map[string]any {
 		"transcript_source": nil,
 		"caption_kind":      nil,
 		"language":          nil,
-		"billed_minutes":    nil,
-		"billed_seconds":    nil,
+		"billed_credits":    nil,
 		"error":             nil,
 		"created_at":        formatTime(j.createdAt),
 		"completed_at":      formatTime(j.completedAt),
@@ -109,7 +108,7 @@ func (s *Server) serialize(j *job, transcript bool) map[string]any {
 			"url":      j.url,
 			"media_id": mediaID,
 		}
-		obj["media"] = map[string]any{"title": j.title, "duration_seconds": 60 * s.MinutesPerJob}
+		obj["media"] = map[string]any{"title": j.title, "duration_seconds": secondsPerCredit * s.CreditsPerJob}
 	}
 
 	if j.status == api.StatusFailed {
@@ -129,8 +128,7 @@ func (s *Server) serialize(j *job, transcript bool) map[string]any {
 	}
 
 	obj["language"] = "en"
-	obj["billed_minutes"] = j.charged
-	obj["billed_seconds"] = j.charged * 60
+	obj["billed_credits"] = j.charged
 	if transcript {
 		obj["transcript"] = j.buildTranscript()
 	}

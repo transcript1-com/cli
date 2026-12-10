@@ -23,10 +23,8 @@ type Transcription struct {
 	Media            *Media  `json:"media"`
 	TranscriptSource *string `json:"transcript_source"`
 	Language         *string `json:"language"`
-	// Deprecated: whole started minutes; use Billed, which prefers BilledSeconds.
-	BilledMinutes *int `json:"billed_minutes"`
-	// BilledSeconds is nil from servers that bill whole minutes.
-	BilledSeconds *int            `json:"billed_seconds"`
+	// BilledCredits is nil while nothing is billed; 1 credit is 5 s of audio.
+	BilledCredits *int            `json:"billed_credits"`
 	Reused        bool            `json:"reused"`
 	Error         *JobError       `json:"error"`
 	Upload        *UploadPlan     `json:"upload"`
@@ -114,14 +112,11 @@ type Account struct {
 	Plan *struct {
 		Name string `json:"name"`
 	} `json:"plan"`
-	// Deprecated: rounded down to whole minutes; use RemainingSeconds.
-	Minutes struct {
+	Credits struct {
 		Remaining int `json:"remaining"`
-	} `json:"minutes"`
-	// Seconds is nil from servers that track whole minutes.
-	Seconds *struct {
-		Remaining int `json:"remaining"`
-	} `json:"seconds"`
+		Cycle     int `json:"cycle"`
+		Topup     int `json:"topup"`
+	} `json:"credits"`
 	Limits struct {
 		MaxActiveJobs int `json:"max_active_jobs"`
 	} `json:"limits"`
@@ -133,28 +128,6 @@ type CreateOptions struct {
 	Diarize  bool
 	// TranslateTo is a two-letter code, empty for no translation
 	TranslateTo string
-}
-
-// Billed is the charge in seconds, from billed_seconds or else whole billed minutes; ok is false while nothing is billed.
-func (t *Transcription) Billed() (seconds int, ok bool) {
-	if t.BilledSeconds != nil {
-		return *t.BilledSeconds, true
-	}
-
-	if t.BilledMinutes != nil {
-		return *t.BilledMinutes * 60, true
-	}
-
-	return 0, false
-}
-
-// RemainingSeconds is the usable balance, from seconds.remaining or else whole minutes.
-func (a *Account) RemainingSeconds() int {
-	if a.Seconds != nil {
-		return a.Seconds.Remaining
-	}
-
-	return a.Minutes.Remaining * 60
 }
 
 func (t *Transcription) Terminal() bool {

@@ -8,42 +8,45 @@ import (
 	"github.com/transcript1-com/cli/internal/api"
 )
 
-func TestErrorLineMinutes(t *testing.T) {
-	err := &api.Error{
-		Status:  402,
-		Code:    api.CodeInsufficientMinutes,
-		Message: "Not enough minutes.",
-		Details: map[string]any{
-			"minutes_needed":    20.0,
-			"minutes_remaining": 3.0,
-			"action_url":        "https://transcript1.com/dashboard/billing",
-		},
-	}
-	want := "transcript1: talk.mp3: insufficient_minutes: 20 min needed, 3 min remaining. " +
-		"Top up at https://transcript1.com/dashboard/billing"
-	if got := ErrorLine("talk.mp3", err); got != want {
-		t.Fatalf("ErrorLine = %q, want %q", got, want)
-	}
-}
+func TestErrorLineCredits(t *testing.T) {
+	t.Run("says how many credits are needed and left", func(t *testing.T) {
+		err := &api.Error{
+			Status:  402,
+			Code:    api.CodeInsufficientCredits,
+			Message: "Not enough credits.",
+			Details: map[string]any{
+				"credits_needed":    240.0,
+				"credits_remaining": 12.0,
+				"action_url":        "https://transcript1.com/dashboard/billing",
+			},
+		}
+		want := "transcript1: talk.mp3: insufficient_credits: Not enough credits: 240 needed, 12 left. " +
+			"Top up at https://transcript1.com/dashboard/billing"
+		if got := ErrorLine("talk.mp3", err); got != want {
+			t.Fatalf("ErrorLine = %q, want %q", got, want)
+		}
+	})
 
-func TestErrorLineSeconds(t *testing.T) {
-	err := &api.Error{
-		Status:  402,
-		Code:    api.CodeInsufficientMinutes,
-		Message: "Not enough minutes.",
-		Details: map[string]any{
-			"minutes_needed":    13.0,
-			"minutes_remaining": 2.0,
-			"seconds_needed":    755.0,
-			"seconds_remaining": 125.0,
-			"action_url":        "https://transcript1.com/dashboard/billing",
-		},
-	}
-	want := "transcript1: talk.mp3: insufficient_minutes: 12 min 35 s needed, 2 min 5 s remaining. " +
-		"Top up at https://transcript1.com/dashboard/billing"
-	if got := ErrorLine("talk.mp3", err); got != want {
-		t.Fatalf("ErrorLine = %q, want %q", got, want)
-	}
+	t.Run("writes large amounts with thousands separators", func(t *testing.T) {
+		err := &api.Error{
+			Code:    api.CodeInsufficientCredits,
+			Details: map[string]any{"credits_needed": 14400.0, "credits_remaining": 1200.0},
+		}
+		want := "transcript1: talk.mp3: insufficient_credits: Not enough credits: 14,400 needed, 1,200 left. " +
+			"Top up at https://transcript1.com/dashboard/billing"
+		if got := ErrorLine("talk.mp3", err); got != want {
+			t.Fatalf("ErrorLine = %q, want %q", got, want)
+		}
+	})
+
+	t.Run("says what is left when the need is unknown", func(t *testing.T) {
+		err := &api.Error{Code: api.CodeInsufficientCredits, Details: map[string]any{"credits_remaining": 1.0}}
+		want := "transcript1: talk.mp3: insufficient_credits: Not enough credits: 1 left. " +
+			"Top up at https://transcript1.com/dashboard/billing"
+		if got := ErrorLine("talk.mp3", err); got != want {
+			t.Fatalf("ErrorLine = %q, want %q", got, want)
+		}
+	})
 }
 
 func TestErrorLineUnauthorized(t *testing.T) {
@@ -98,9 +101,9 @@ func TestErrorLineShapes(t *testing.T) {
 		}
 	})
 
-	t.Run("minutes without details fall back to the message", func(t *testing.T) {
-		err := &api.Error{Code: api.CodeInsufficientMinutes, Message: "Out of minutes."}
-		want := "transcript1: a.mp3: insufficient_minutes: Out of minutes. " +
+	t.Run("credits without details fall back to the message", func(t *testing.T) {
+		err := &api.Error{Code: api.CodeInsufficientCredits, Message: "Out of credits."}
+		want := "transcript1: a.mp3: insufficient_credits: Out of credits. " +
 			"Top up at https://transcript1.com/dashboard/billing"
 		if got := ErrorLine("a.mp3", err); got != want {
 			t.Fatalf("ErrorLine = %q, want %q", got, want)

@@ -12,7 +12,7 @@ import (
 	"github.com/transcript1-com/cli/internal/inputs"
 )
 
-const finishedRaw = `{"id":"tr_1","status":"completed","billed_minutes":12,"media":{"title":"A <b> & B"},` +
+const finishedRaw = `{"id":"tr_1","status":"completed","billed_credits":144,"media":{"title":"A <b> & B"},` +
 	`"transcript":{"text":"hello"},"future_field":[1,2]}`
 
 func buildLinkInput() inputs.Input {
@@ -105,7 +105,7 @@ func TestJSONLine(t *testing.T) {
 			t.Fatalf("line %s still has the transcript", line)
 		}
 
-		if string(obj["billed_minutes"]) != "12" {
+		if string(obj["billed_credits"]) != "144" {
 			t.Fatalf("line = %s", line)
 		}
 	})
@@ -163,13 +163,13 @@ func TestJSONLineSkipped(t *testing.T) {
 		}
 	})
 
-	t.Run("no minutes says out_of_minutes", func(t *testing.T) {
-		line, err := JSONLine(batch.Result{Input: buildLinkInput(), Status: batch.SkippedMinutes})
+	t.Run("no credits says out_of_credits", func(t *testing.T) {
+		line, err := JSONLine(batch.Result{Input: buildLinkInput(), Status: batch.SkippedCredits})
 		if err != nil {
 			t.Fatal(err)
 		}
 
-		want := `{"input":"https://youtu.be/abc","skipped":"out_of_minutes"}` + "\n"
+		want := `{"input":"https://youtu.be/abc","skipped":"out_of_credits"}` + "\n"
 		if string(line) != want {
 			t.Fatalf("line = %s, want %s", line, want)
 		}

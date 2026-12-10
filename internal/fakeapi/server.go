@@ -23,8 +23,8 @@ type Server struct {
 	ChunkSize       int64
 	Polls           int
 	ActiveLimit     int
-	MinutesLeft     int
-	MinutesPerJob   int
+	CreditsLeft     int
+	CreditsPerJob   int
 	ChunkStatus     map[int][]int
 	CompleteMissing []int
 	CompleteDrop    bool
@@ -81,8 +81,8 @@ func New(t testing.TB) *Server {
 		Key:            "t1_test",
 		ChunkSize:      8,
 		Polls:          1,
-		MinutesLeft:    -1,
-		MinutesPerJob:  1,
+		CreditsLeft:    -1,
+		CreditsPerJob:  12,
 		LoginInterval:  2,
 		LoginExpiresIn: 600,
 		LoginPending:   1,

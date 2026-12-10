@@ -16,8 +16,8 @@ func buildFinalText(res batch.Result) (text, color string) {
 		}
 
 		return "skipped (already exists: " + res.File + ")", ""
-	case batch.SkippedMinutes:
-		return "skipped (out of minutes)", ""
+	case batch.SkippedCredits:
+		return "skipped (out of credits)", ""
 	case batch.StillRunning:
 		if res.T == nil {
 			return "still running", yellow
@@ -48,7 +48,7 @@ func buildCostText(res batch.Result) string {
 		return "reused"
 	}
 
-	return FormatSeconds(getBilledSeconds(res))
+	return FormatCredits(getBilledCredits(res))
 }
 
 func buildDoneText(res batch.Result) string {
@@ -61,11 +61,10 @@ func buildDoneText(res batch.Result) string {
 	return strings.Join(parts, " · ")
 }
 
-func getBilledSeconds(res batch.Result) int {
-	if res.T == nil || res.T.Reused {
+func getBilledCredits(res batch.Result) int {
+	if res.T == nil || res.T.Reused || res.T.BilledCredits == nil {
 		return 0
 	}
 
-	seconds, _ := res.T.Billed()
-	return seconds
+	return *res.T.BilledCredits
 }

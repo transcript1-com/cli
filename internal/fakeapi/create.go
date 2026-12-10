@@ -89,20 +89,18 @@ func (s *Server) refuseStart(w http.ResponseWriter) bool {
 		return true
 	}
 
-	return s.refuseMinutes(w)
+	return s.refuseCredits(w)
 }
 
-func (s *Server) refuseMinutes(w http.ResponseWriter) bool {
-	if !s.isMinutesShort() {
+func (s *Server) refuseCredits(w http.ResponseWriter) bool {
+	if !s.isCreditsShort() {
 		return false
 	}
 
-	writeError(w, http.StatusPaymentRequired, api.CodeInsufficientMinutes, "Not enough minutes", map[string]any{
+	writeError(w, http.StatusPaymentRequired, api.CodeInsufficientCredits, "Not enough credits", map[string]any{
 		"action_url":        billingURL,
-		"minutes_needed":    s.MinutesPerJob,
-		"minutes_remaining": max(s.MinutesLeft, 0),
-		"seconds_needed":    s.MinutesPerJob * 60,
-		"seconds_remaining": max(s.MinutesLeft, 0) * 60,
+		"credits_needed":    s.CreditsPerJob,
+		"credits_remaining": max(s.CreditsLeft, 0),
 	})
 
 	return true

@@ -42,7 +42,7 @@ var steps = map[string]func(e *api.Error) string{
 	api.CodeEmailNotVerified: func(*api.Error) string {
 		return "Verify your email address with the link we sent, or request a new link at " + appURL + "/verify-resend"
 	},
-	api.CodeInsufficientMinutes: func(e *api.Error) string { return "Top up at " + actionURL(e) },
+	api.CodeInsufficientCredits: func(e *api.Error) string { return "Top up at " + actionURL(e) },
 	api.CodeNoActivePlan:        func(e *api.Error) string { return "Choose a plan at " + actionURL(e) },
 	api.CodeNotFound:            func(*api.Error) string { return "Check the id (it starts with tr_)" },
 	api.CodeUploadIncomplete:    func(*api.Error) string { return runAgainStep },

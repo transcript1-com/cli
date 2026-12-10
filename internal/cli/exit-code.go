@@ -24,7 +24,7 @@ func getExitCode(ctx context.Context, results []batch.Result, authErr error) int
 
 	for _, res := range results {
 		switch res.Status {
-		case batch.Failed, batch.Interrupted, batch.SkippedMinutes:
+		case batch.Failed, batch.Interrupted, batch.SkippedCredits:
 			return exitFailed
 		}
 	}

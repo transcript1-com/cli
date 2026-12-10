@@ -5,23 +5,17 @@ import (
 	"strings"
 )
 
-// FormatSeconds writes billed time and balances: "35 s", "12 min 35 s", "1,000 min"; nothing is "0 min".
-func FormatSeconds(seconds int) string {
-	seconds = max(seconds, 0)
-	minutes, rest := seconds/60, seconds%60
-	if minutes == 0 && rest > 0 {
-		return strconv.Itoa(rest) + " s"
+// FormatCredits writes billed credits and balances: "1 credit", "1,000 credits"; negatives are "0 credits".
+func FormatCredits(credits int) string {
+	credits = max(credits, 0)
+	if credits == 1 {
+		return "1 credit"
 	}
 
-	text := formatThousands(minutes) + " min"
-	if rest > 0 {
-		text += " " + strconv.Itoa(rest) + " s"
-	}
-
-	return text
+	return FormatThousands(credits) + " credits"
 }
 
-func formatThousands(n int) string {
+func FormatThousands(n int) string {
 	digits := strconv.Itoa(n)
 	sign := ""
 	if n < 0 {

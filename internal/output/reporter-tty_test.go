@@ -20,7 +20,7 @@ func TestTTYRedraws(t *testing.T) {
 	for _, want := range []string{
 		"\r\x1b[K[2/5] lecture.mp3  uploading 45%",
 		"\r\x1b[K[2/5] lecture.mp3  transcribing",
-		"\r\x1b[K[2/5] lecture.mp3  done · 12 min · transcripts/lecture.txt\n",
+		"\r\x1b[K[2/5] lecture.mp3  done · 12 credits · transcripts/lecture.txt\n",
 	} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("output %q does not contain %q", out, want)
@@ -57,7 +57,7 @@ func TestTTYKeepsOneLinePerRunningInput(t *testing.T) {
 		t.Fatalf("output %q does not start by moving up over both live lines", out)
 	}
 
-	if !strings.Contains(out, "[1/2] a.mp3  done · 2 min\n") {
+	if !strings.Contains(out, "[1/2] a.mp3  done · 2 credits\n") {
 		t.Fatalf("output = %q", out)
 	}
 

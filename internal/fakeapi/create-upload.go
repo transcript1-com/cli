@@ -45,7 +45,7 @@ func (s *Server) createUpload(w http.ResponseWriter, key string, body createBody
 		return
 	}
 
-	if s.refuseMinutes(w) {
+	if s.refuseCredits(w) {
 		return
 	}
 

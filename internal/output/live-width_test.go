@@ -140,7 +140,7 @@ func TestTTYLiveLinesFitTheTerminal(t *testing.T) {
 		r := NewReporter(&buf, TTY, 12, false)
 		r.width = 40
 		r.Event(buildFinishEvent(2, buildLinkEvent(2, batch.Finished).Input, batch.Result{Status: batch.Done, T: buildBilled(1)}))
-		if !strings.Contains(buf.String(), "[3/12] "+longLink+"  done · 1 min\n") {
+		if !strings.Contains(buf.String(), "[3/12] "+longLink+"  done · 1 credit\n") {
 			t.Fatalf("output = %q", buf.String())
 		}
 	})

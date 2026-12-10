@@ -53,8 +53,8 @@ func getAPIError(t *testing.T, err error) *Error {
 }
 
 func TestErrorEnvelope(t *testing.T) {
-	body := `{"error":{"code":"insufficient_minutes","message":"Not enough minutes.","retryable":false,` +
-		`"minutes_needed":20,"minutes_remaining":3,"action_url":"https://transcript1.com/dashboard/billing"}}`
+	body := `{"error":{"code":"insufficient_credits","message":"Not enough credits.","retryable":false,` +
+		`"credits_needed":240,"credits_remaining":36,"action_url":"https://transcript1.com/dashboard/billing"}}`
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusPaymentRequired, body)
 	})
@@ -67,7 +67,7 @@ func TestErrorEnvelope(t *testing.T) {
 			t.Fatalf("got %+v", apiErr)
 		}
 
-		if apiErr.Code != CodeInsufficientMinutes {
+		if apiErr.Code != CodeInsufficientCredits {
 			t.Fatalf("got %+v", apiErr)
 		}
 
@@ -75,17 +75,17 @@ func TestErrorEnvelope(t *testing.T) {
 			t.Fatalf("got %+v", apiErr)
 		}
 
-		if apiErr.Error() != "insufficient_minutes: Not enough minutes" {
+		if apiErr.Error() != "insufficient_credits: Not enough credits" {
 			t.Fatalf("got %q", apiErr.Error())
 		}
 	})
 
 	t.Run("keeps the extra fields as details", func(t *testing.T) {
-		if apiErr.Details["minutes_needed"] != 20.0 {
+		if apiErr.Details["credits_needed"] != 240.0 {
 			t.Fatalf("got %v", apiErr.Details)
 		}
 
-		if apiErr.Details["minutes_remaining"] != 3.0 {
+		if apiErr.Details["credits_remaining"] != 36.0 {
 			t.Fatalf("got %v", apiErr.Details)
 		}
 
@@ -99,7 +99,7 @@ func TestErrorEnvelope(t *testing.T) {
 	})
 
 	t.Run("IsCode matches a listed code", func(t *testing.T) {
-		if !IsCode(err, CodeNoActivePlan, CodeInsufficientMinutes) {
+		if !IsCode(err, CodeNoActivePlan, CodeInsufficientCredits) {
 			t.Fatal("IsCode mismatch")
 		}
 

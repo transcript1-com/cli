@@ -24,7 +24,7 @@ const (
 	Done
 	Failed
 	Skipped
-	SkippedMinutes
+	SkippedCredits
 	Started
 	StillRunning
 	Interrupted

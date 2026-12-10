@@ -130,7 +130,7 @@ func TestTranslate(t *testing.T) {
 func TestGetLiveTranscription(t *testing.T) {
 	body := `{"id":"tr_live","object":"transcription","status":"live",` +
 		`"source":{"platform":"live","session_id":"lv_abc"},"media":null,` +
-		`"transcript_source":"live","language":null,"billed_minutes":null,"error":null}`
+		`"transcript_source":"live","language":null,"billed_credits":null,"error":null}`
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, body)
 	})
@@ -161,7 +161,7 @@ func TestGetLiveTranscription(t *testing.T) {
 	t.Run("decodes a saved session as completed", func(t *testing.T) {
 		saved, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, 200, `{"id":"tr_live","status":"completed","source":{"platform":"live","session_id":"lv_abc"},`+
-				`"media":{"duration_seconds":125.5},"transcript_source":"live","language":"en","billed_minutes":3}`)
+				`"media":{"duration_seconds":125.5},"transcript_source":"live","language":"en","billed_credits":52}`)
 		})
 		tr, err := saved.Get(context.Background(), "tr_live", 0)
 		if err != nil {
@@ -172,30 +172,19 @@ func TestGetLiveTranscription(t *testing.T) {
 			t.Fatalf("got %+v", tr)
 		}
 
-		if tr.BilledMinutes == nil || *tr.BilledMinutes != 3 || tr.Media == nil || *tr.Media.DurationSeconds != 125.5 {
+		if tr.BilledCredits == nil || *tr.BilledCredits != 52 || tr.Media == nil || *tr.Media.DurationSeconds != 125.5 {
 			t.Fatalf("got %+v", tr)
-		}
-
-		if seconds, ok := tr.Billed(); !ok || seconds != 180 {
-			t.Fatalf("billed %d %v", seconds, ok)
 		}
 	})
 
-	t.Run("prefers billed seconds and has none while nothing is billed", func(t *testing.T) {
-		billed, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
-			writeJSON(w, 200, `{"id":"tr_1","status":"completed","source":{"platform":"upload"},"billed_minutes":13,"billed_seconds":755}`)
-		})
-		tr, err := billed.Get(context.Background(), "tr_1", 0)
+	t.Run("has no charge while nothing is billed", func(t *testing.T) {
+		tr, err := c.Get(context.Background(), "tr_live", 0)
 		if err != nil {
 			t.Fatal(err)
 		}
 
-		if seconds, ok := tr.Billed(); !ok || seconds != 755 {
-			t.Fatalf("billed %d %v", seconds, ok)
-		}
-
-		if _, ok := (&Transcription{}).Billed(); ok {
-			t.Fatal("an unbilled transcription reports a charge")
+		if tr.BilledCredits != nil {
+			t.Fatalf("got %+v", tr)
 		}
 	})
 }

@@ -21,7 +21,7 @@ const (
 	verifyURL     = "https://transcript1.com/cli/login?code=WXYZ-2345"
 	openLine      = "Open " + verifyURL + " and confirm the code WXYZ-2345.\n"
 	waitingLine   = "Waiting for approval (Ctrl-C to cancel)...\n"
-	loggedInLine  = "Logged in as demo@transcript1.com. Monthly plan, 1,000 min left.\n"
+	loggedInLine  = "Logged in as demo@transcript1.com. Monthly plan. Credits: 1,000\n"
 	createPath    = "POST /cli/login-requests"
 	pollPath      = "POST /cli/login-requests/req-1/poll"
 	cancelPath    = "POST /cli/login-requests/req-1/cancel"
@@ -599,5 +599,5 @@ func (s *loginStub) writeAccount(w http.ResponseWriter) {
 		return
 	}
 
-	fmt.Fprint(w, `{"object":"account","user":{"email":"demo@transcript1.com"},"plan":{"name":"Monthly"},"minutes":{"remaining":1000}}`)
+	fmt.Fprint(w, `{"object":"account","user":{"email":"demo@transcript1.com"},"plan":{"name":"Monthly"},"credits":{"remaining":1000,"cycle":1000,"topup":0}}`)
 }

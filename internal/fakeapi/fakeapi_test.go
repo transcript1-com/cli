@@ -100,11 +100,11 @@ func TestEnvelope(t *testing.T) {
 		}
 	})
 
-	t.Run("the account shows the demo user and unlimited minutes as 1000", func(t *testing.T) {
+	t.Run("the account shows the demo user and unlimited credits as 1000", func(t *testing.T) {
 		r := call(t, "GET", s.URL+"/v1/account", s.Key, nil, nil)
 		user, _ := r.body["user"].(map[string]any)
 		plan, _ := r.body["plan"].(map[string]any)
-		minutes, _ := r.body["minutes"].(map[string]any)
+		credits, _ := r.body["credits"].(map[string]any)
 		if user["email"] != "demo@transcript1.com" {
 			t.Fatalf("got %v", r.body)
 		}
@@ -113,7 +113,7 @@ func TestEnvelope(t *testing.T) {
 			t.Fatalf("got %v", r.body)
 		}
 
-		if minutes["remaining"] != 1000.0 {
+		if credits["remaining"] != 1000.0 {
 			t.Fatalf("got %v", r.body)
 		}
 	})

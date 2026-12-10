@@ -12,7 +12,7 @@ import (
 const reusedBody = `{"id":"tr_1","object":"transcription","status":"completed","reused":true,` +
 	`"source":{"platform":"youtube","url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","media_id":"dQw4w9WgXcQ"},` +
 	`"media":{"title":"Song","duration_seconds":212.5},"transcript_source":"youtube_captions","language":"en",` +
-	`"billed_minutes":4,"error":null}`
+	`"billed_credits":43,"error":null}`
 
 func TestCreateLinkRequest(t *testing.T) {
 	var got *http.Request
@@ -151,7 +151,7 @@ func TestTranscriptionRawKept(t *testing.T) {
 			t.Fatalf("got %+v", tr)
 		}
 
-		if *tr.BilledMinutes != 4 {
+		if *tr.BilledCredits != 43 {
 			t.Fatalf("got %+v", tr)
 		}
 
