@@ -175,5 +175,27 @@ func TestGetLiveTranscription(t *testing.T) {
 		if tr.BilledMinutes == nil || *tr.BilledMinutes != 3 || tr.Media == nil || *tr.Media.DurationSeconds != 125.5 {
 			t.Fatalf("got %+v", tr)
 		}
+
+		if seconds, ok := tr.Billed(); !ok || seconds != 180 {
+			t.Fatalf("billed %d %v", seconds, ok)
+		}
+	})
+
+	t.Run("prefers billed seconds and has none while nothing is billed", func(t *testing.T) {
+		billed, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+			writeJSON(w, 200, `{"id":"tr_1","status":"completed","source":{"platform":"upload"},"billed_minutes":13,"billed_seconds":755}`)
+		})
+		tr, err := billed.Get(context.Background(), "tr_1", 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if seconds, ok := tr.Billed(); !ok || seconds != 755 {
+			t.Fatalf("billed %d %v", seconds, ok)
+		}
+
+		if _, ok := (&Transcription{}).Billed(); ok {
+			t.Fatal("an unbilled transcription reports a charge")
+		}
 	})
 }

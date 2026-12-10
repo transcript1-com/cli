@@ -13,7 +13,7 @@ func buildSummaryLine(results []batch.Result) string {
 		switch res.Status {
 		case batch.Done:
 			done++
-			used += getBilledMinutes(res)
+			used += getBilledSeconds(res)
 		case batch.Started:
 			done++
 		case batch.Failed, batch.Interrupted:
@@ -40,13 +40,5 @@ func buildSummaryLine(results []batch.Result) string {
 		}
 	}
 
-	return strings.Join(parts, ", ") + " · " + buildMinutesText(used) + " used"
-}
-
-func buildMinutesText(n int) string {
-	if n == 1 {
-		return "1 minute"
-	}
-
-	return fmt.Sprintf("%d minutes", n)
+	return strings.Join(parts, ", ") + " · " + FormatSeconds(used) + " used"
 }

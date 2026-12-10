@@ -19,7 +19,7 @@ const (
 	errReadKeyTemplate = "cannot read the key: %w"
 	msgSaveKeyFailed   = "transcript1: cannot save the key: %v\n"
 	msgKeyPrompt       = "Create an API key at %s\nPaste your API key (input is hidden): "
-	msgLoggedIn        = "Logged in as %s. %s, %s %s left."
+	msgLoggedIn        = "Logged in as %s. %s, %s left."
 	msgEnvKeyWins      = "%s is set in this shell and takes precedence over the saved key.\n"
 
 	maxPipedBytes = 64 * 1024
@@ -140,7 +140,7 @@ func finishLogin(ctx context.Context, env Env, old, file config.KeyFile, account
 		plan = account.Plan.Name
 	}
 
-	fmt.Fprintln(env.Stdout, buildLoggedInLine(account.User.Email, plan, account.Minutes.Remaining))
+	fmt.Fprintln(env.Stdout, buildLoggedInLine(account.User.Email, plan, account.RemainingSeconds()))
 	if env.Getenv(config.EnvAPIKey) != "" {
 		fmt.Fprintf(env.Stderr, msgEnvKeyWins, config.EnvAPIKey)
 	}
@@ -236,16 +236,11 @@ func readPipedKey(env Env) (string, error) {
 	return "", nil
 }
 
-func buildLoggedInLine(email, plan string, minutes int) string {
+func buildLoggedInLine(email, plan string, seconds int) string {
 	planText := "No plan"
 	if plan != "" {
 		planText = plan + " plan"
 	}
 
-	unit := "minutes"
-	if minutes == 1 {
-		unit = "minute"
-	}
-
-	return fmt.Sprintf(msgLoggedIn, email, planText, formatThousands(minutes), unit)
+	return fmt.Sprintf(msgLoggedIn, email, planText, output.FormatSeconds(seconds))
 }

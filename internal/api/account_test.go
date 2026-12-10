@@ -66,4 +66,20 @@ func TestAccount(t *testing.T) {
 			t.Fatalf("got %+v, %v", free, err)
 		}
 	})
+
+	t.Run("reads the balance in seconds, or whole minutes from an older server", func(t *testing.T) {
+		if acc.Seconds != nil || acc.RemainingSeconds() != 2520 {
+			t.Fatalf("got %+v", acc)
+		}
+
+		c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+			writeJSON(w, 200, `{"user":{"email":"a@b.c"},"plan":null,"minutes":{"remaining":998},`+
+				`"seconds":{"remaining":59905,"cycle":59905,"topup":0},"limits":{"max_active_jobs":1}}`)
+		})
+
+		exact, err := c.Account(context.Background())
+		if err != nil || exact.RemainingSeconds() != 59905 {
+			t.Fatalf("got %+v, %v", exact, err)
+		}
+	})
 }

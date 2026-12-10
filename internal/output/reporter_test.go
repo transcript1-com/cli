@@ -78,6 +78,17 @@ func TestPlainStages(t *testing.T) {
 		}
 	})
 
+	t.Run("a done line shows billed seconds as minutes and seconds", func(t *testing.T) {
+		var buf bytes.Buffer
+		r := NewReporter(&buf, Plain, 1, false)
+		tr := buildBilled(1)
+		tr.BilledSeconds = new(35)
+		r.Event(buildFinishEvent(0, in, batch.Result{Status: batch.Done, T: tr}))
+		if buf.String() != "[1/1] a.mp3: done · 35 s\n" {
+			t.Fatalf("output = %q", buf.String())
+		}
+	})
+
 	t.Run("a reused transcription shows reused", func(t *testing.T) {
 		var buf bytes.Buffer
 		r := NewReporter(&buf, Plain, 1, false)

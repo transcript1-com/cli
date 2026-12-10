@@ -101,6 +101,8 @@ func (s *Server) refuseMinutes(w http.ResponseWriter) bool {
 		"action_url":        billingURL,
 		"minutes_needed":    s.MinutesPerJob,
 		"minutes_remaining": max(s.MinutesLeft, 0),
+		"seconds_needed":    s.MinutesPerJob * 60,
+		"seconds_remaining": max(s.MinutesLeft, 0) * 60,
 	})
 
 	return true

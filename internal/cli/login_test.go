@@ -87,8 +87,14 @@ func TestLoginPiped(t *testing.T) {
 		expectLog(t, h.srv.Log(), createPath, pollPath, pollPath, accountPath)
 	})
 
+	t.Run("shows the balance in minutes and seconds", func(t *testing.T) {
+		if got := buildLoggedInLine("a@b.c", "Monthly", 59905); got != "Logged in as a@b.c. Monthly plan, 998 min 25 s left." {
+			t.Fatalf("got %q", got)
+		}
+	})
+
 	t.Run("says no plan when the account has none", func(t *testing.T) {
-		if got := buildLoggedInLine("a@b.c", "", 0); got != "Logged in as a@b.c. No plan, 0 minutes left." {
+		if got := buildLoggedInLine("a@b.c", "", 0); got != "Logged in as a@b.c. No plan, 0 min left." {
 			t.Fatalf("got %q", got)
 		}
 	})

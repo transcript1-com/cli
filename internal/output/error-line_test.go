@@ -19,7 +19,27 @@ func TestErrorLineMinutes(t *testing.T) {
 			"action_url":        "https://transcript1.com/dashboard/billing",
 		},
 	}
-	want := "transcript1: talk.mp3: insufficient_minutes: 20 minutes needed, 3 remaining. " +
+	want := "transcript1: talk.mp3: insufficient_minutes: 20 min needed, 3 min remaining. " +
+		"Top up at https://transcript1.com/dashboard/billing"
+	if got := ErrorLine("talk.mp3", err); got != want {
+		t.Fatalf("ErrorLine = %q, want %q", got, want)
+	}
+}
+
+func TestErrorLineSeconds(t *testing.T) {
+	err := &api.Error{
+		Status:  402,
+		Code:    api.CodeInsufficientMinutes,
+		Message: "Not enough minutes.",
+		Details: map[string]any{
+			"minutes_needed":    13.0,
+			"minutes_remaining": 2.0,
+			"seconds_needed":    755.0,
+			"seconds_remaining": 125.0,
+			"action_url":        "https://transcript1.com/dashboard/billing",
+		},
+	}
+	want := "transcript1: talk.mp3: insufficient_minutes: 12 min 35 s needed, 2 min 5 s remaining. " +
 		"Top up at https://transcript1.com/dashboard/billing"
 	if got := ErrorLine("talk.mp3", err); got != want {
 		t.Fatalf("ErrorLine = %q, want %q", got, want)

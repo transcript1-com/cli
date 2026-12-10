@@ -88,6 +88,7 @@ func (s *Server) serialize(j *job, transcript bool) map[string]any {
 		"caption_kind":      nil,
 		"language":          nil,
 		"billed_minutes":    nil,
+		"billed_seconds":    nil,
 		"error":             nil,
 		"created_at":        formatTime(j.createdAt),
 		"completed_at":      formatTime(j.completedAt),
@@ -129,6 +130,7 @@ func (s *Server) serialize(j *job, transcript bool) map[string]any {
 
 	obj["language"] = "en"
 	obj["billed_minutes"] = j.charged
+	obj["billed_seconds"] = j.charged * 60
 	if transcript {
 		obj["transcript"] = j.buildTranscript()
 	}

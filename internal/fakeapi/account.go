@@ -17,6 +17,7 @@ func (s *Server) getAccount(w http.ResponseWriter, r *http.Request) {
 		"user":    map[string]any{"email": "demo@transcript1.com"},
 		"plan":    map[string]any{"name": "Monthly"},
 		"minutes": map[string]any{"remaining": remaining},
+		"seconds": map[string]any{"remaining": remaining * 60},
 		"limits":  map[string]any{"max_active_jobs": s.ActiveLimit},
 	})
 }

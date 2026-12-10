@@ -2,7 +2,7 @@ package output
 
 import (
 	"errors"
-	"fmt"
+	"math"
 	"strings"
 
 	"github.com/transcript1-com/cli/internal/api"
@@ -47,15 +47,28 @@ func buildErrorDetail(e *api.Error) string {
 }
 
 func buildMinutesDetail(e *api.Error) string {
-	needed, hasNeeded := e.Details["minutes_needed"].(float64)
-	remaining, hasRemaining := e.Details["minutes_remaining"].(float64)
+	needed, hasNeeded := detailSeconds(e.Details, "needed")
+	remaining, hasRemaining := detailSeconds(e.Details, "remaining")
 	if !hasRemaining {
 		return ""
 	}
 
 	if !hasNeeded {
-		return fmt.Sprintf("%.0f minutes remaining", remaining)
+		return FormatSeconds(remaining) + " remaining"
 	}
 
-	return fmt.Sprintf("%.0f minutes needed, %.0f remaining", needed, remaining)
+	return FormatSeconds(needed) + " needed, " + FormatSeconds(remaining) + " remaining"
+}
+
+// detailSeconds reads seconds_<name>, or minutes_<name> from servers that only send whole minutes.
+func detailSeconds(details map[string]any, name string) (int, bool) {
+	if seconds, ok := details["seconds_"+name].(float64); ok {
+		return int(math.Ceil(seconds)), true
+	}
+
+	if minutes, ok := details["minutes_"+name].(float64); ok {
+		return int(math.Ceil(minutes * 60)), true
+	}
+
+	return 0, false
 }

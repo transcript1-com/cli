@@ -1,7 +1,6 @@
 package output
 
 import (
-	"strconv"
 	"strings"
 
 	"github.com/transcript1-com/cli/internal/batch"
@@ -49,7 +48,7 @@ func buildCostText(res batch.Result) string {
 		return "reused"
 	}
 
-	return strconv.Itoa(getBilledMinutes(res)) + " min"
+	return FormatSeconds(getBilledSeconds(res))
 }
 
 func buildDoneText(res batch.Result) string {
@@ -62,18 +61,11 @@ func buildDoneText(res batch.Result) string {
 	return strings.Join(parts, " · ")
 }
 
-func getBilledMinutes(res batch.Result) int {
-	if res.T == nil {
+func getBilledSeconds(res batch.Result) int {
+	if res.T == nil || res.T.Reused {
 		return 0
 	}
 
-	if res.T.Reused {
-		return 0
-	}
-
-	if res.T.BilledMinutes == nil {
-		return 0
-	}
-
-	return *res.T.BilledMinutes
+	seconds, _ := res.T.Billed()
+	return seconds
 }
